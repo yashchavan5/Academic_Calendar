@@ -113,7 +113,12 @@ export default function Substitutes() {
         className={`tc-card ${s.type === "Lab" ? "lab" : ""}`}
       >
         <div className="tc-head-row">
-          <b className="tc-type">{s.type}</b>
+          <span>
+            <b className="tc-type">{s.type}</b>
+            {s.labBatch && (
+              <span className="tc-batch-pill">Batch {s.labBatch}</span>
+            )}
+          </span>
           <time>{s.at}</time>
         </div>
         <h4>{s.subject}</h4>

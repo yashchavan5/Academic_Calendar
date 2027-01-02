@@ -564,13 +564,13 @@
   font-size: 22px;
   line-height: 28px;
   font-weight: 600;
-  color: #1b1b1f;
+  color: #ffffff;
 }
 
 .syl-drawer-sub {
   margin: 4px 0 0;
   font-size: 13px;
-  color: #45464f;
+  color: rgba(255, 255, 255, 0.86);
 }
 
 .syl-icon-btn {
@@ -579,7 +579,7 @@
   border-radius: 8px;
   border: 0;
   background: transparent;
-  color: #45464f;
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -587,8 +587,12 @@
 }
 
 .syl-icon-btn:hover {
-  background: #eceef4;
-  color: #1b1b1f;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.syl-drawer-head .syl-drawer-code {
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .syl-drawer-metrics {
@@ -845,6 +849,17 @@
   padding: 5px 10px;
   font-size: 13px;
   line-height: 18px;
+}
+
+.syl-btn-icon-only {
+  padding: 5px;
+  width: 30px;
+  height: 30px;
+  justify-content: center;
+}
+
+.syl-nowrap {
+  white-space: nowrap;
 }
 
 .syl-btn-danger {

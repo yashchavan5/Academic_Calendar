@@ -36,3 +36,23 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## Work Log Documentation Rules
+
+- Maintain `docs/WORK_LOG.md` as the single ongoing work log for **Yash Yuvraj Chavan** (`Role: Software Development Intern`, `Project: Academic Calendar`).
+- Immediately after completing any feature, bug fix, UI improvement, optimization, or merge conflict resolution, append a concise entry under the current `## YYYY-MM-DD` heading using this format:
+  - `### Task NN — Task Name`
+  - `- **Requirement:**` What was required.
+  - `- **Implementation:**` How it was implemented (briefly mention important technical changes; no unnecessary code snippets).
+  - `- **Files Modified:**` Relevant file names.
+  - `- **Outcome:**` What functionality was achieved.
+  - `- **Status:**` `Completed` / `In Progress` / `Pending Verification`.
+- Keep entries chronological, short, and suitable for team lead and internship manager review.
+- Record only Yash's verified contributions; never duplicate previously documented tasks, delete previous work history, or invent tasks, dates, or test results.
+
+## Personal Git & Push Rules
+
+- Never commit or push `Employee-Work-Documentation/` or `docs/` (including `docs/WORK_LOG.md` and all reports/docs inside `docs/`).
+- Keep `Employee-Work-Documentation/` and `docs/` exclusions in `.git/info/exclude` only; never add them to the shared `.gitignore`.
+- Keep updating `docs/WORK_LOG.md` locally while preserving local files if untracking (`git rm --cached`) is ever needed.
+- Always inspect `git status`, `git diff --cached --name-only`, and `git log --stat @{u}..HEAD` (or `upstream/main..HEAD`) before every push; if any files from `docs/` or `Employee-Work-Documentation/` appear in staged files or outgoing commits, stop the push and inform the user immediately.
