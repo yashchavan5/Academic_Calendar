@@ -4,7 +4,7 @@ import subjects from "./db/subjects.json";
 import batchSubjects from "./db/batch_subjects.json";
 import rooms from "./db/rooms.json";
 import users from "./db/users.json";
-import type { AcademicSubject, Data, DivisionRecord, LabBatch, Room, Session, Slot } from "./types";
+import type { AcademicSubject, Data, DivisionRecord, LabBatch, Room, Slot } from "./types";
 
 export const SEM_ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"] as const;
 
@@ -164,11 +164,6 @@ export function getSessionStudentInfo(slot: Pick<Slot, "school" | "program" | "t
   const count = div?.totalStudents ?? (typeof slot.studentCount === "number" ? slot.studentCount : null);
   return count !== null ? { count, displayText: `${count} Students` } : { count: null, displayText: "Student data unavailable" };
 }
-
-export const getParallelLabBatches = (allSessions: Session[], target: Pick<Session, "school" | "program" | "on" | "at">) =>
-  allSessions
-    .filter((s) => s.status !== "Cancelled" && s.type === "Lab" && s.school === target.school && s.program === target.program && s.on === target.on && s.at === target.at)
-    .sort((a, b) => (a.labBatch ?? a.subject).localeCompare(b.labBatch ?? b.subject));
 
 export function classInfo(program: string): { name: string; div: string } {
   const m = program.match(/^(.*?) Sem ([IVX]+)(?: Div ([A-E]))?$/);

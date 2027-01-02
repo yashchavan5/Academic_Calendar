@@ -18,7 +18,7 @@ export const defaultEnd = (start: string) =>
 export const overlapsTime = (startA: string, endA: string, startB: string, endB: string) =>
   startA < endB && startB < endA;
 
-export function sessionEnd(s: Pick<Session, "at" | "start" | "end">): string {
+function sessionEnd(s: Pick<Session, "at" | "start" | "end">): string {
   if (s.end && s.end > s.start) {
     const mins = Number(s.end.slice(0, 2)) * 60 + Number(s.end.slice(3, 5)) - (Number(s.start.slice(0, 2)) * 60 + Number(s.start.slice(3, 5)));
     const total = Number(s.at.slice(0, 2)) * 60 + Number(s.at.slice(3, 5)) + mins;
