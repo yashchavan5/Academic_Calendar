@@ -1,20 +1,11 @@
 "use client";
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { getBatchesByDivision, getDivisionByProgram, getFacultyBySubject, getSubjectsBySemester } from "./academic";
 import { seed, TERM } from "./data";
-import type { Data, Session, Slot, User } from "./types";
+import type { Data, LabBatchAssignmentDraft, Session, Slot, User } from "./types";
 
-export const iso = (d: Date) =>
-  new Date(d.getTime() - d.getTimezoneOffset() * 6e4)
-    .toISOString()
-    .slice(0, 10);
-export const add = (d: string, n: number) =>
-  new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+export const iso = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+export const add = (d: string, n: number) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 export const weekday = (d: string) => new Date(d + "T00:00Z").getUTCDay();
 export const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export const uniq = (a: string[]) => [...new Set(a)].sort();
@@ -24,21 +15,13 @@ export const group = <T,>(a: T[], key: (x: T) => string) =>
 export const defaultEnd = (start: string) =>
   `${String(Number(start.slice(0, 2)) + 1).padStart(2, "0")}${start.slice(2)}`;
 
-export const overlapsTime = (
-  startA: string,
-  endA: string,
-  startB: string,
-  endB: string,
-) => startA < endB && startB < endA;
+export const overlapsTime = (startA: string, endA: string, startB: string, endB: string) =>
+  startA < endB && startB < endA;
 
 export function sessionEnd(s: Pick<Session, "at" | "start" | "end">): string {
   if (s.end && s.end > s.start) {
-    const mins =
-      Number(s.end.slice(0, 2)) * 60 +
-      Number(s.end.slice(3, 5)) -
-      (Number(s.start.slice(0, 2)) * 60 + Number(s.start.slice(3, 5)));
-    const total =
-      Number(s.at.slice(0, 2)) * 60 + Number(s.at.slice(3, 5)) + mins;
+    const mins = Number(s.end.slice(0, 2)) * 60 + Number(s.end.slice(3, 5)) - (Number(s.start.slice(0, 2)) * 60 + Number(s.start.slice(3, 5)));
+    const total = Number(s.at.slice(0, 2)) * 60 + Number(s.at.slice(3, 5)) + mins;
     return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
   }
   return defaultEnd(s.at);
@@ -46,9 +29,7 @@ export function sessionEnd(s: Pick<Session, "at" | "start" | "end">): string {
 
 export function sessions(d: Data, from: string, to: string): Session[] {
   const out: Session[] = [];
-  const holiday = new Set(
-    d.items.filter((i) => i.kind === "Holiday").map((i) => i.date),
-  );
+  const holiday = new Set(d.items.filter((i) => i.kind === "Holiday").map((i) => i.date));
   const make = (slotId: string, on: string) => {
     const slot = d.slots.find((x) => x.id === slotId);
     if (!slot) return;
@@ -56,33 +37,23 @@ export function sessions(d: Data, from: string, to: string): Session[] {
       r = d.records[key] ?? { status: "Not marked" as const };
     const date = r.date ?? on;
     if (date < from || date > to || holiday.has(date)) return;
-    out.push({
-      ...slot,
-      ...r,
-      key,
-      on: date,
-      at: r.start ?? slot.start,
-      who: r.sub ?? slot.teacher,
-    });
+    out.push({ ...slot, ...r, key, on: date, at: r.start ?? slot.start, who: r.sub ?? slot.teacher });
   };
-  for (
-    let day = from < TERM.from ? TERM.from : from;
-    day <= to && day <= TERM.to;
-    day = add(day, 1)
-  ) {
+  for (let day = from < TERM.from ? TERM.from : from; day <= to && day <= TERM.to; day = add(day, 1)) {
     const wd = weekday(day);
-    d.slots
-      .filter(
-        (x) =>
-          (x.date ? x.date === day : x.day === wd) &&
-          !d.records[`${x.id}|${day}`]?.date,
-      )
-      .forEach((x) => make(x.id, day));
+    d.slots.filter((x) => (x.date ? x.date === day : x.day === wd) && !d.records[`${x.id}|${day}`]?.date).forEach((x) => make(x.id, day));
   }
-  Object.entries(d.records)
-    .filter(([, r]) => r.date)
-    .forEach(([k]) => make(...(k.split("|") as [string, string])));
+  Object.entries(d.records).filter(([, r]) => r.date).forEach(([k]) => make(...(k.split("|") as [string, string])));
   return out.sort((a, b) => (a.on + a.at).localeCompare(b.on + b.at));
+}
+
+export function sameDivisionProgramClash(
+  a: Pick<Slot, "school" | "program" | "type" | "labBatch">,
+  b: Pick<Slot, "school" | "program" | "type" | "labBatch">,
+): boolean {
+  if (a.school !== b.school || a.program !== b.program) return false;
+  if (a.type === "Lecture" || b.type === "Lecture") return true;
+  return !(a.labBatch && b.labBatch && a.labBatch !== b.labBatch);
 }
 
 export const clashes = (a: Session, b: Session) =>
@@ -91,107 +62,142 @@ export const clashes = (a: Session, b: Session) =>
   overlapsTime(a.at, sessionEnd(a), b.at, sessionEnd(b)) &&
   a.status !== "Cancelled" &&
   b.status !== "Cancelled" &&
-  (a.room === b.room ||
-    a.who === b.who ||
-    (a.school === b.school && a.program === b.program));
+  (a.room === b.room || a.who === b.who || sameDivisionProgramClash(a, b));
 
 export type SlotCandidate = Omit<Slot, "id"> & { id?: string };
 
-export function validateSlotSchedule(
-  d: Data,
+function checkCalendarConstraints(d: Data, c: Pick<SlotCandidate, "date" | "start" | "end">): string | null {
+  if (!c.start || !c.end || c.end <= c.start) return "Invalid time range: end time must be later than start time.";
+  if (!c.date) return null;
+  if (c.date < TERM.from || c.date > TERM.to) return `Selected date must be within the active term (${TERM.from} to ${TERM.to}).`;
+  if (weekday(c.date) === 0) return "Cannot schedule a session on Sunday.";
+  const holiday = d.items.find((i) => i.kind === "Holiday" && i.date === c.date);
+  return holiday ? `Cannot schedule on ${c.date}: University holiday (${holiday.title}).` : null;
+}
+
+function conflictReason(
   candidate: SlotCandidate,
-  ignoreSlotId?: string,
+  existing: Pick<Slot, "school" | "program" | "subject" | "type" | "labBatch" | "room">,
+  who: string,
+  start: string,
+  end: string,
+  tag: string,
 ): string | null {
-  if (!candidate.school?.trim()) return "Department is required.";
-  if (!candidate.subject?.trim()) return "Please select a subject.";
-  if (!candidate.teacher?.trim()) return "Please select a teacher.";
-  if (!candidate.program?.trim()) return "Please select a class / division.";
-  if (!candidate.room?.trim()) return "Please select a room / classroom.";
-  if (!candidate.start || !candidate.end || candidate.end <= candidate.start) {
-    return "Invalid time range: end time must be later than start time.";
+  if (!overlapsTime(candidate.start, candidate.end!, start, end)) return null;
+  if (sameDivisionProgramClash(candidate, existing)) {
+    if (existing.type === "Lab" && existing.labBatch && candidate.labBatch === existing.labBatch) {
+      return `Batch ${candidate.labBatch} is already assigned to ${existing.subject}${tag} at ${start}–${end}.`;
+    }
+    if (existing.type === "Lab" && existing.labBatch && candidate.type === "Lecture") {
+      return `Cannot schedule a full-division lecture: ${candidate.program} already has lab batch ${existing.labBatch} (${existing.subject})${tag} at ${start}–${end}.`;
+    }
+    return `Class conflict: ${candidate.program} already has ${existing.subject}${tag} at ${start}–${end}.`;
   }
+  if (who === candidate.teacher) return `Selected faculty (${candidate.teacher}) is unavailable for this slot (${existing.subject}, ${existing.program}${tag} at ${start}–${end}).`;
+  if (existing.room === candidate.room) return `Room ${candidate.room} is already occupied by ${existing.subject} (${who})${tag} at ${start}–${end}.`;
+  return null;
+}
 
+export function validateSlotSchedule(d: Data, candidate: SlotCandidate, ignoreSlotIds?: string | string[]): string | null {
+  if (!candidate.school?.trim()) return "Department is required.";
+  if (!candidate.program?.trim()) return "Please select a class / division.";
+  if (!candidate.subject?.trim()) return "Please select a subject.";
+  if (!candidate.teacher?.trim()) return "Please select a faculty member.";
+  if (!candidate.room?.trim()) return "Please select a classroom or laboratory.";
+
+  const calErr = checkCalendarConstraints(d, candidate);
+  if (calErr) return calErr;
+
+  const ignoreSet = new Set(Array.isArray(ignoreSlotIds) ? ignoreSlotIds : ignoreSlotIds ? [ignoreSlotIds] : []);
   if (candidate.date) {
-    if (candidate.date < TERM.from || candidate.date > TERM.to) {
-      return `Selected date must be within the active term (${TERM.from} to ${TERM.to}).`;
-    }
-    if (weekday(candidate.date) === 0) {
-      return "Cannot schedule a lecture on Sunday.";
-    }
-    const holiday = d.items.find(
-      (i) => i.kind === "Holiday" && i.date === candidate.date,
-    );
-    if (holiday) {
-      return `Cannot schedule on ${candidate.date}: University holiday (${holiday.title}).`;
-    }
-
-    const daySessions = sessions(d, candidate.date, candidate.date).filter(
-      (s) => s.id !== ignoreSlotId && s.status !== "Cancelled",
-    );
-    for (const existing of daySessions) {
-      const existingEnd = sessionEnd(existing);
-      if (
-        !overlapsTime(candidate.start, candidate.end, existing.at, existingEnd)
-      )
-        continue;
-      if (
-        existing.school === candidate.school &&
-        existing.program === candidate.program
-      ) {
-        return `Class conflict: ${candidate.program} already has ${existing.subject} on ${candidate.date} at ${existing.at}–${existingEnd}.`;
-      }
-      if (existing.who === candidate.teacher) {
-        return `Teacher conflict: ${candidate.teacher} is already teaching ${existing.subject} (${existing.program}) on ${candidate.date} at ${existing.at}–${existingEnd}.`;
-      }
-      if (existing.room === candidate.room) {
-        return `Slot occupied: Room ${candidate.room} is already booked for ${existing.subject} (${existing.who}) on ${candidate.date} at ${existing.at}–${existingEnd}.`;
-      }
+    const daySessions = sessions(d, candidate.date, candidate.date).filter((s) => !ignoreSet.has(s.id) && s.status !== "Cancelled");
+    for (const ex of daySessions) {
+      const err = conflictReason(candidate, ex, ex.who, ex.at, sessionEnd(ex), ` on ${candidate.date}`);
+      if (err) return err;
     }
     return null;
   }
 
-  const sameDaySlots = d.slots.filter(
-    (s) => s.id !== ignoreSlotId && s.day === candidate.day,
-  );
-  for (const existing of sameDaySlots) {
-    const existingEnd =
-      existing.end && existing.end > existing.start
-        ? existing.end
-        : defaultEnd(existing.start);
-    if (
-      !overlapsTime(candidate.start, candidate.end, existing.start, existingEnd)
-    )
-      continue;
-    const dateTag = existing.date ? ` on ${existing.date}` : "";
-    if (
-      existing.school === candidate.school &&
-      existing.program === candidate.program
-    ) {
-      return `Class conflict: ${candidate.program} already has ${existing.subject}${dateTag} at ${existing.start}–${existingEnd}.`;
-    }
-    if (existing.teacher === candidate.teacher) {
-      return `Teacher conflict: ${candidate.teacher} is already teaching ${existing.subject} (${existing.program})${dateTag} at ${existing.start}–${existingEnd}.`;
-    }
-    if (existing.room === candidate.room) {
-      return `Slot occupied: Room ${candidate.room} is already booked for ${existing.subject} (${existing.teacher})${dateTag} at ${existing.start}–${existingEnd}.`;
-    }
+  for (const ex of d.slots.filter((s) => !ignoreSet.has(s.id) && s.day === candidate.day)) {
+    const end = ex.end && ex.end > ex.start ? ex.end : defaultEnd(ex.start);
+    const err = conflictReason(candidate, ex, ex.teacher, ex.start, end, ex.date ? ` on ${ex.date}` : "");
+    if (err) return err;
   }
   return null;
 }
 
-type Ctx = {
-  data: Data;
-  allData: Data;
-  user: User;
-  today: string;
-  setUser: (u: User) => void;
-  update: (text: string, fn: (d: Data) => void) => void;
-  reset: () => void;
-};
+export function validateLabBatchSchedule(
+  d: Data,
+  params: { school: string; program: string; scheduleMode: "date" | "weekly"; date?: string; day: number; start: string; end: string; rows: LabBatchAssignmentDraft[] },
+  ignoreSlotIds?: string[],
+): string | null {
+  if (!params.school.trim()) return "Department is required.";
+  if (!params.program.trim()) return "Please select a division.";
+
+  const divRecord = getDivisionByProgram(params.school, params.program);
+  if (!divRecord) return "Selected division record was not found.";
+
+  const availableBatches = getBatchesByDivision(divRecord.id);
+  if (availableBatches.length === 0) return "No batches are available for this division.";
+  if (params.rows.length === 0) return "Please add at least one laboratory batch assignment.";
+
+  const calErr = checkCalendarConstraints(d, { date: params.scheduleMode === "date" ? params.date : undefined, start: params.start, end: params.end });
+  if (calErr) return calErr;
+
+  const validLabSubjects = new Set(getSubjectsBySemester(divRecord.departmentName, divRecord.semester, "Lab").map((s) => s.name));
+  const seenBatches = new Set<string>(), seenTeachers = new Set<string>(), seenRooms = new Set<string>();
+
+  for (let i = 0; i < params.rows.length; i++) {
+    const row = params.rows[i], rowTag = `Row ${i + 1}`;
+    if (!row.labBatchId || !row.batchName) return `${rowTag}: Please select a laboratory batch.`;
+    const batchDef = availableBatches.find((b) => b.batchId === row.labBatchId || b.batchName === row.batchName);
+    if (!batchDef) return `${rowTag}: Selected batch ${row.batchName} does not belong to ${params.program}.`;
+    if (seenBatches.has(batchDef.batchName)) return `This batch (${batchDef.batchName}) is already assigned in this slot.`;
+    seenBatches.add(batchDef.batchName);
+
+    if (!row.subject.trim()) return `${rowTag} (Batch ${batchDef.batchName}): Please select a laboratory subject.`;
+    if (validLabSubjects.size > 0 && !validLabSubjects.has(row.subject)) {
+      return `${rowTag} (Batch ${batchDef.batchName}): ${row.subject} is not a valid lab subject for ${divRecord.departmentName} Sem ${divRecord.semesterRoman}.`;
+    }
+    if (!row.teacher.trim()) return `${rowTag} (Batch ${batchDef.batchName}): Please select a faculty member.`;
+    const eligible = getFacultyBySubject(d.users, { departmentName: divRecord.departmentName, semester: divRecord.semester, division: divRecord.division, subjectName: row.subject });
+    if (eligible.length > 0 && !eligible.includes(row.teacher)) return `${rowTag} (Batch ${batchDef.batchName}): ${row.teacher} is not allocated to teach ${row.subject}.`;
+    if (seenTeachers.has(row.teacher)) return `Selected faculty (${row.teacher}) cannot be assigned to multiple batches in the same slot.`;
+    seenTeachers.add(row.teacher);
+
+    if (!row.room.trim()) return `${rowTag} (Batch ${batchDef.batchName}): Please select a laboratory room.`;
+    if (seenRooms.has(row.room)) return `This laboratory (Room ${row.room}) is assigned to multiple batches in the same slot.`;
+    seenRooms.add(row.room);
+
+    const slotErr = validateSlotSchedule(
+      d,
+      {
+        school: params.school,
+        program: params.program,
+        subject: row.subject,
+        type: "Lab",
+        day: params.scheduleMode === "date" && params.date ? weekday(params.date) : params.day,
+        ...(params.scheduleMode === "date" && params.date ? { date: params.date } : {}),
+        start: params.start,
+        end: params.end,
+        room: row.room,
+        teacher: row.teacher,
+        batchId: divRecord.id,
+        labBatchId: batchDef.batchId,
+        labBatch: batchDef.batchName,
+        studentCount: batchDef.studentCount,
+      },
+      ignoreSlotIds,
+    );
+    if (slotErr) return slotErr;
+  }
+  return null;
+}
+
+type Ctx = { data: Data; allData: Data; user: User; today: string; setUser: (u: User) => void; update: (text: string, fn: (d: Data) => void) => void; reset: () => void };
 const Store = createContext<Ctx | null>(null);
 export const useStore = () => useContext(Store)!;
 
-/** An HOD only gets their own department. Rooms and calendar items are campus-wide. */
 function scope(d: Data, user: User): Data {
   if (user.role !== "HOD") return d;
   const slots = d.slots.filter((s) => s.school === user.school);
@@ -202,16 +208,12 @@ function scope(d: Data, user: User): Data {
     ...d,
     slots,
     users,
-    records: Object.fromEntries(
-      Object.entries(d.records).filter(([k]) => ids.has(k.split("|")[0])),
-    ),
+    records: Object.fromEntries(Object.entries(d.records).filter(([k]) => ids.has(k.split("|")[0]))),
     audit: d.audit.filter((a) => names.has(a.by)),
   };
 }
 
 const KEY = "academic-dashboard-v1";
-
-/** Deterministic FNV-1a hash of the seed so stale localStorage resets when lib/data.ts changes. */
 function hashSeed(input: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < input.length; i++) {
@@ -220,23 +222,14 @@ function hashSeed(input: string): string {
   }
   return (h >>> 0).toString(36);
 }
-
 const SEED_VERSION = hashSeed(JSON.stringify(seed));
 
 function loadStoredData(): Data {
   try {
     const raw = localStorage.getItem(KEY);
     const parsed = raw ? JSON.parse(raw) : null;
-    if (
-      parsed?.version === SEED_VERSION &&
-      parsed.data &&
-      Array.isArray(parsed.data.slots)
-    ) {
-      return parsed.data;
-    }
-  } catch {
-    // Ignore malformed cache and fall back to fresh seed
-  }
+    if (parsed?.version === SEED_VERSION && parsed.data && Array.isArray(parsed.data.slots)) return parsed.data;
+  } catch {}
   return seed;
 }
 
@@ -246,20 +239,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    queueMicrotask(() => {
-      if (!cancelled) setData(loadStoredData());
-    });
-    return () => {
-      cancelled = true;
-    };
+    queueMicrotask(() => !cancelled && setData(loadStoredData()));
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
-    if (data)
-      localStorage.setItem(
-        KEY,
-        JSON.stringify({ version: SEED_VERSION, data }),
-      );
+    if (data) localStorage.setItem(KEY, JSON.stringify({ version: SEED_VERSION, data }));
   }, [data]);
 
   if (!data) return <p>Loading…</p>;
@@ -268,26 +253,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setData((old) => {
       const next: Data = structuredClone(old!);
       fn(next);
-      next.audit.unshift({
-        time: new Date().toLocaleString(),
-        by: user.name,
-        text,
-      });
+      next.audit.unshift({ time: new Date().toLocaleString(), by: user.name, text });
       return next;
     });
 
   return (
-    <Store.Provider
-      value={{
-        data: scope(data, user),
-        allData: data,
-        user,
-        setUser,
-        update,
-        today: iso(new Date()),
-        reset: () => setData(structuredClone(seed)),
-      }}
-    >
+    <Store.Provider value={{ data: scope(data, user), allData: data, user, setUser, update, today: iso(new Date()), reset: () => setData(structuredClone(seed)) }}>
       {children}
     </Store.Provider>
   );

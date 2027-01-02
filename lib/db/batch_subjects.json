@@ -278,5 +278,165 @@
     "subject_id": "SUB-020",
     "teacher_id": "USER-012",
     "syllabus_hours_per_week": 3
+  },
+  {
+    "id": "BSB-041",
+    "batch_id": "BAT-001",
+    "subject_id": "SUB-021",
+    "teacher_id": "USER-007",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-042",
+    "batch_id": "BAT-001",
+    "subject_id": "SUB-022",
+    "teacher_id": "USER-003",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-043",
+    "batch_id": "BAT-005",
+    "subject_id": "SUB-021",
+    "teacher_id": "USER-007",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-044",
+    "batch_id": "BAT-005",
+    "subject_id": "SUB-022",
+    "teacher_id": "USER-003",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-045",
+    "batch_id": "BAT-002",
+    "subject_id": "SUB-023",
+    "teacher_id": "USER-009",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-046",
+    "batch_id": "BAT-002",
+    "subject_id": "SUB-024",
+    "teacher_id": "USER-008",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-047",
+    "batch_id": "BAT-006",
+    "subject_id": "SUB-023",
+    "teacher_id": "USER-009",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-048",
+    "batch_id": "BAT-006",
+    "subject_id": "SUB-024",
+    "teacher_id": "USER-008",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-049",
+    "batch_id": "BAT-003",
+    "subject_id": "SUB-025",
+    "teacher_id": "USER-005",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-050",
+    "batch_id": "BAT-003",
+    "subject_id": "SUB-026",
+    "teacher_id": "USER-010",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-051",
+    "batch_id": "BAT-003",
+    "subject_id": "SUB-027",
+    "teacher_id": "USER-011",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-052",
+    "batch_id": "BAT-007",
+    "subject_id": "SUB-025",
+    "teacher_id": "USER-005",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-053",
+    "batch_id": "BAT-007",
+    "subject_id": "SUB-026",
+    "teacher_id": "USER-010",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-054",
+    "batch_id": "BAT-007",
+    "subject_id": "SUB-027",
+    "teacher_id": "USER-011",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-055",
+    "batch_id": "BAT-004",
+    "subject_id": "SUB-028",
+    "teacher_id": "USER-010",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-056",
+    "batch_id": "BAT-004",
+    "subject_id": "SUB-029",
+    "teacher_id": "USER-011",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-057",
+    "batch_id": "BAT-004",
+    "subject_id": "SUB-030",
+    "teacher_id": "USER-012",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-058",
+    "batch_id": "BAT-008",
+    "subject_id": "SUB-028",
+    "teacher_id": "USER-010",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-059",
+    "batch_id": "BAT-008",
+    "subject_id": "SUB-029",
+    "teacher_id": "USER-011",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
+  },
+  {
+    "id": "BSB-060",
+    "batch_id": "BAT-008",
+    "subject_id": "SUB-030",
+    "teacher_id": "USER-012",
+    "syllabus_hours_per_week": 2,
+    "isMockData": true
   }
 ]

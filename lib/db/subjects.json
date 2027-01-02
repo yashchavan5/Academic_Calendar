@@ -178,5 +178,105 @@
     "short_name": "DM",
     "category": "Theory",
     "is_elective": false
+  },
+  {
+    "id": "SUB-021",
+    "department_id": "DEP-001",
+    "code": "MCA104L",
+    "name": "DSA & Algorithms Lab",
+    "short_name": "DSAL",
+    "category": "Lab",
+    "is_elective": false,
+    "isMockData": true
+  },
+  {
+    "id": "SUB-022",
+    "department_id": "DEP-001",
+    "code": "MCA105L",
+    "name": "DBMS & SQL Lab",
+    "short_name": "DBMSL",
+    "category": "Lab",
+    "is_elective": false,
+    "isMockData": true
+  },
+  {
+    "id": "SUB-023",
+    "department_id": "DEP-001",
+    "code": "MCA304L",
+    "name": "Machine Learning Lab",
+    "short_name": "MLL",
+    "category": "Lab",
+    "is_elective": false,
+    "isMockData": true
+  },
+  {
+    "id": "SUB-024",
+    "department_id": "DEP-001",
+    "code": "MCA305L",
+    "name": "Cloud & Security Lab",
+    "short_name": "CSL",
+    "category": "Lab",
+    "is_elective": false,
+    "isMockData": true
+  },
+  {
+    "id": "SUB-025",
+    "department_id": "DEP-002",
+    "code": "MBA101L",
+    "name": "Financial Modeling Lab",
+    "short_name": "FML",
+    "category": "Lab",
+    "is_elective": false,
+    "isMockData": true
+  },
+  {
+    "id": "SUB-026",
+    "department_id": "DEP-002",
+    "code": "MBA102L",
+    "name": "Business Communication & Excel Lab",
+    "short_name": "BCEL",
+    "category": "Lab",
+    "is_elective": false,
+    "isMockData": true
+  },
+  {
+    "id": "SUB-027",
+    "department_id": "DEP-002",
+    "code": "MBA103L",
+    "name": "Accounting Software Lab",
+    "short_name": "ASL",
+    "category": "Lab",
+    "is_elective": false,
+    "isMockData": true
+  },
+  {
+    "id": "SUB-028",
+    "department_id": "DEP-002",
+    "code": "MBA301L",
+    "name": "Business Analytics Lab",
+    "short_name": "BAL",
+    "category": "Lab",
+    "is_elective": false,
+    "isMockData": true
+  },
+  {
+    "id": "SUB-029",
+    "department_id": "DEP-002",
+    "code": "MBA304L",
+    "name": "Operations & ERP Lab",
+    "short_name": "OEL",
+    "category": "Lab",
+    "is_elective": false,
+    "isMockData": true
+  },
+  {
+    "id": "SUB-030",
+    "department_id": "DEP-002",
+    "code": "MBA305L",
+    "name": "Digital Marketing Analytics Lab",
+    "short_name": "DMAL",
+    "category": "Lab",
+    "is_elective": false,
+    "isMockData": true
   }
 ]

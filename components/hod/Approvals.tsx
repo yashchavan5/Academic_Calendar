@@ -56,8 +56,13 @@ export default function Approvals({ list, onApprove, onReject }: Props) {
           return (
             <div className="ap-row ap-line" key={s.key}>
               <div>
-                <b>{s.subject}</b>
-                <small>{when(s.on, s.at)}</small>
+                <b>
+                  {s.subject}
+                  {s.labBatch ? ` (Batch ${s.labBatch})` : ""}
+                </b>
+                <small>
+                  {when(s.on, s.at)} · {s.program}
+                </small>
               </div>
               <div className="ap-who">
                 <i aria-hidden="true">{initials(s.who)}</i>

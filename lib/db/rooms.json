@@ -88,5 +88,45 @@
     "type": "Lecture Hall",
     "capacity": 60,
     "building": "Main"
+  },
+  {
+    "id": "RM-011",
+    "campus_id": "CMP-001",
+    "code": "107",
+    "name": "MCA Computer Lab 3",
+    "type": "Computer Lab",
+    "capacity": 30,
+    "building": "Main",
+    "isMockData": true
+  },
+  {
+    "id": "RM-012",
+    "campus_id": "CMP-001",
+    "code": "205",
+    "name": "MBA Analytics Lab 1",
+    "type": "Computer Lab",
+    "capacity": 30,
+    "building": "Main",
+    "isMockData": true
+  },
+  {
+    "id": "RM-013",
+    "campus_id": "CMP-001",
+    "code": "206",
+    "name": "MBA Analytics Lab 2",
+    "type": "Computer Lab",
+    "capacity": 30,
+    "building": "Main",
+    "isMockData": true
+  },
+  {
+    "id": "RM-014",
+    "campus_id": "CMP-001",
+    "code": "207",
+    "name": "MBA Analytics Lab 3",
+    "type": "Computer Lab",
+    "capacity": 30,
+    "building": "Main",
+    "isMockData": true
   }
 ]

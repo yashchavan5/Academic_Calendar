@@ -847,6 +847,17 @@
   line-height: 18px;
 }
 
+.syl-btn-icon-only {
+  padding: 5px;
+  width: 30px;
+  height: 30px;
+  justify-content: center;
+}
+
+.syl-nowrap {
+  white-space: nowrap;
+}
+
 .syl-btn-danger {
   border-color: #fecdd3;
   background: #fff1f2;

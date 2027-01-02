@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { classInfo } from "@/lib/academic";
 import { PERIODS } from "@/lib/data";
 import { add, DAYS, iso, sessions, uniq, useStore, weekday } from "@/lib/store";
 import type { Rec, Session } from "@/lib/types";
@@ -12,14 +13,7 @@ const yearOf = (p: string) =>
   YEARS[Math.floor(ROMAN.indexOf(p.match(/Sem ([IVX]+)/)?.[1] ?? "") / 2)];
 const divOf = (p: string) => p.match(/Div ([A-Z])/)?.[1];
 // The subject chosen for the substitute is saved on the class record
-const subjectOf = (s: Session) => (s as { subSubject?: string }).subSubject;
-// "MCA Sem I Div A" -> { name: "MCA 1st Year (Sem I)", div: "Div A" }
-const classInfo = (program: string) => {
-  const m = program.match(/^(.*?) Sem ([IVX]+)(?: Div ([A-E]))?$/);
-  if (!m) return { name: program, div: "" };
-  const year = ["1st", "2nd", "3rd", "4th"][Math.ceil((ROMAN.indexOf(m[2]) + 1) / 2) - 1];
-  return { name: `${m[1]} ${year} Year (Sem ${m[2]})`, div: m[3] ? `Div ${m[3]}` : "" };
-};
+const subjectOf = (s: Session) => s.subSubject;
 // A class is locked from the minute it starts
 const hasStarted = (s: Session, now: Date) =>
   `${s.on}T${s.at}` <= `${iso(now)}T${now.toTimeString().slice(0, 5)}`;
@@ -114,7 +108,16 @@ export default function Substitutes() {
 
     return (
       <article key={s.key} className={`tc-card ${s.type === "Lab" ? "lab" : ""}`}>
-        <div className="tc-head-row"><b className="tc-type">{s.type}</b><b style={{ color:  "#770c31", fontWeight: 800 }}>{classInfo(s.program).div || s.at}</b></div>
+        <div className="tc-head-row">
+          <span>
+            <b className="tc-type">{s.type}</b>
+            {s.labBatch && <span className="tc-batch-pill">Batch {s.labBatch}</span>}
+          </span>
+          <span>
+            {classInfo(s.program).div && <b style={{ color: "#770c31", fontWeight: 800, marginRight: 6 }}>{classInfo(s.program).div}</b>}
+            <time>{s.at}</time>
+          </span>
+        </div>
         <h4>{s.subject}</h4>
         <p>{classInfo(s.program).name}</p>
         <p>📍 Room {s.room}</p>

@@ -1,17 +1,9 @@
 "use client";
 import { useState } from "react";
+import { classInfo, getSessionStudentInfo } from "@/lib/academic";
 import { TERM, PERIODS } from "@/lib/data";
 import { clashes, sessions, useStore, weekday } from "@/lib/store";
 import type { Change, Data, Rec, Session } from "@/lib/types";
-
-// "MCA Sem I Div A" -> { name: "MCA 1st Year (Sem I)", div: "Div A" }
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
-const classInfo = (program: string) => {
-  const m = program.match(/^(.*?) Sem ([IVX]+)(?: Div ([A-E]))?$/);
-  if (!m) return { name: program, div: "" };
-  const year = ["1st", "2nd", "3rd", "4th"][Math.ceil((ROMAN.indexOf(m[2]) + 1) / 2) - 1];
-  return { name: `${m[1]} ${year} Year (Sem ${m[2]})`, div: m[3] ? `Div ${m[3]}` : "" };
-};
 
 export function apply(d: Data, s: Session, c: Change) {
   const r: Rec = (d.records[s.key] ??= { status: "Not marked" });
@@ -63,26 +55,32 @@ export function ClassCard({
     )
     .map((u) => u.name);
 
+  const studentInfo = getSessionStudentInfo(s);
   const submit = () => {
     if (form === "Done") {
-      const present = Number(a),
-        total = Number(b);
-      if (a || b)
-        if (
-          !(
-            Number.isInteger(present) &&
-            Number.isInteger(total) &&
-            total > 0 &&
-            present >= 0 &&
-            present <= total
-          )
-        )
-          return alert("Check the present and total numbers");
-      set("Completed", {
-        status: "Completed",
-        request: undefined,
-        ...(b ? { present, total } : {}),
-      });
+      const autoTotal = studentInfo.count;
+      const presentTrim = a.trim();
+      if (presentTrim) {
+        if (autoTotal === null) {
+          return alert("Student strength data is unavailable for this division/batch.");
+        }
+        const present = Number(presentTrim);
+        if (!Number.isInteger(present) || present < 0 || present > autoTotal) {
+          return alert(`Present must be between 0 and ${autoTotal}`);
+        }
+        set("Completed", {
+          status: "Completed",
+          request: undefined,
+          present,
+          total: autoTotal,
+        });
+      } else {
+        set("Completed", {
+          status: "Completed",
+          request: undefined,
+          ...(autoTotal !== null ? { total: autoTotal } : {}),
+        });
+      }
     } else {
       const c: Change =
         form === "Move"
@@ -168,15 +166,19 @@ export function ClassCard({
             <>
               <input
                 type="number"
+                min={0}
+                max={studentInfo.count ?? undefined}
                 placeholder="Present"
                 value={a}
                 onChange={(e) => setA(e.target.value)}
               />
               <input
-                type="number"
-                placeholder="Total"
-                value={b}
-                onChange={(e) => setB(e.target.value)}
+                type="text"
+                readOnly
+                aria-readonly="true"
+                aria-label="Total students"
+                value={studentInfo.displayText}
+                style={{ background: "#f8fafc", color: "#334155" }}
               />
             </>
           )}
@@ -233,17 +235,26 @@ export function ClassCard({
         className={`tc-card ${s.type === "Lab" ? "lab" : ""} ${clash ? "clash" : ""}`}
       >
         <div className="tc-head-row">
-          <b className="tc-type">{s.type}</b>
-          <b style={{ color: "#770c31", fontWeight: 800 }}>{classInfo(s.program).div || s.at}</b>
+          <span>
+            <b className="tc-type">{s.type}</b>
+            {s.labBatch && <span className="tc-batch-pill">Batch {s.labBatch}</span>}
+          </span>
+          <span>
+            {classInfo(s.program).div && <b style={{ color: "#770c31", fontWeight: 800, marginRight: 6 }}>{classInfo(s.program).div}</b>}
+            <time>{s.at}</time>
+          </span>
         </div>
         <h4>{s.subject}</h4>
         <p>{classInfo(s.program).name}</p>
         <p>📍 Room {s.room}</p>
-
-        <p>👤 <span style={s.sub ? { fontWeight: 800, color: "#0f172a" } : undefined}>{s.who}</span>{s.sub && ` (for ${s.teacher})`}</p>
-        {s.sub && (s as { subSubject?: string }).subSubject && (
-          <p style={{ fontWeight: 800, color: "#0f172a" }}>📘 Substitute subject: {(s as { subSubject?: string }).subSubject}</p>
+        <p>
+          👤 <span style={s.sub ? { fontWeight: 800, color: "#0f172a" } : undefined}>{s.who}</span>
+          {s.sub && ` (for ${s.teacher})`}
+        </p>
+        {s.sub && s.subSubject && (
+          <p style={{ fontWeight: 800, color: "#0f172a" }}>📘 Substitute subject: {s.subSubject}</p>
         )}
+        <p>👥 {studentInfo.displayText}</p>
         <div className="tc-foot">
           <span className={`tc-status ${status.replace(" ", "")}`}>
             {status}
@@ -268,8 +279,11 @@ export function ClassCard({
     <div
       className={`card ${s.type === "Lab" ? "lab" : ""} ${clash ? "clash" : ""} ${s.status.replace(" ", "")}`}
     >
-      <b>{s.subject}</b> {s.type === "Lab" && <em>LAB</em>}
-      <div className="red">{classInfo(s.program).name}{classInfo(s.program).div && <b style={{ color: "#166534", fontWeight: 800 }}> · {classInfo(s.program).div}</b>}</div>
+      <b>{s.subject}</b> {s.type === "Lab" && <em>LAB{s.labBatch ? ` · ${s.labBatch}` : ""}</em>}
+      <div className="red">
+        {classInfo(s.program).name}
+        {classInfo(s.program).div && <b style={{ color: "#166534", fontWeight: 800 }}> · {classInfo(s.program).div}</b>}
+      </div>
       <div>
         {s.who}
         {s.sub && " (substitute)"}

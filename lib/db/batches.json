@@ -3,80 +3,288 @@
     "id": "BAT-001",
     "department_id": "DEP-001",
     "batch_year": "2026-28",
+    "class_label": "1st Year",
     "semester": 1,
     "division": "A",
     "label": "MCA",
     "effective_from": "2026-12-01",
-    "effective_to": "2028-04-30"
+    "effective_to": "2028-04-30",
+    "totalStudents": 70,
+    "isMockData": true,
+    "labBatches": [
+      {
+        "batchId": "MCA-Y1-A1",
+        "batchName": "A1",
+        "studentCount": 24,
+        "rollNumberStart": 1,
+        "rollNumberEnd": 24,
+        "isMockData": true
+      },
+      {
+        "batchId": "MCA-Y1-A2",
+        "batchName": "A2",
+        "studentCount": 23,
+        "rollNumberStart": 25,
+        "rollNumberEnd": 47,
+        "isMockData": true
+      },
+      {
+        "batchId": "MCA-Y1-A3",
+        "batchName": "A3",
+        "studentCount": 23,
+        "rollNumberStart": 48,
+        "rollNumberEnd": 70,
+        "isMockData": true
+      }
+    ]
   },
   {
     "id": "BAT-002",
     "department_id": "DEP-001",
     "batch_year": "2025-27",
+    "class_label": "2nd Year",
     "semester": 3,
     "division": "A",
     "label": "MCA",
     "effective_from": "2025-12-01",
-    "effective_to": "2027-04-30"
+    "effective_to": "2027-04-30",
+    "totalStudents": 61,
+    "isMockData": true,
+    "labBatches": [
+      {
+        "batchId": "MCA-Y2-A1",
+        "batchName": "A1",
+        "studentCount": 21,
+        "rollNumberStart": 1,
+        "rollNumberEnd": 21,
+        "isMockData": true
+      },
+      {
+        "batchId": "MCA-Y2-A2",
+        "batchName": "A2",
+        "studentCount": 20,
+        "rollNumberStart": 22,
+        "rollNumberEnd": 41,
+        "isMockData": true
+      },
+      {
+        "batchId": "MCA-Y2-A3",
+        "batchName": "A3",
+        "studentCount": 20,
+        "rollNumberStart": 42,
+        "rollNumberEnd": 61,
+        "isMockData": true
+      }
+    ]
   },
   {
     "id": "BAT-003",
     "department_id": "DEP-002",
     "batch_year": "2026-28",
+    "class_label": "1st Year",
     "semester": 1,
     "division": "A",
     "label": "MBA",
     "effective_from": "2026-12-01",
-    "effective_to": "2028-04-30"
+    "effective_to": "2028-04-30",
+    "totalStudents": 65,
+    "isMockData": true,
+    "labBatches": [
+      {
+        "batchId": "MBA-Y1-A1",
+        "batchName": "A1",
+        "studentCount": 22,
+        "rollNumberStart": 1,
+        "rollNumberEnd": 22,
+        "isMockData": true
+      },
+      {
+        "batchId": "MBA-Y1-A2",
+        "batchName": "A2",
+        "studentCount": 22,
+        "rollNumberStart": 23,
+        "rollNumberEnd": 44,
+        "isMockData": true
+      },
+      {
+        "batchId": "MBA-Y1-A3",
+        "batchName": "A3",
+        "studentCount": 21,
+        "rollNumberStart": 45,
+        "rollNumberEnd": 65,
+        "isMockData": true
+      }
+    ]
   },
   {
     "id": "BAT-004",
     "department_id": "DEP-002",
     "batch_year": "2025-27",
+    "class_label": "2nd Year",
     "semester": 3,
     "division": "A",
     "label": "MBA",
     "effective_from": "2025-12-01",
-    "effective_to": "2027-04-30"
+    "effective_to": "2027-04-30",
+    "totalStudents": 54,
+    "isMockData": true,
+    "labBatches": [
+      {
+        "batchId": "MBA-Y2-A1",
+        "batchName": "A1",
+        "studentCount": 18,
+        "rollNumberStart": 1,
+        "rollNumberEnd": 18,
+        "isMockData": true
+      },
+      {
+        "batchId": "MBA-Y2-A2",
+        "batchName": "A2",
+        "studentCount": 18,
+        "rollNumberStart": 19,
+        "rollNumberEnd": 36,
+        "isMockData": true
+      },
+      {
+        "batchId": "MBA-Y2-A3",
+        "batchName": "A3",
+        "studentCount": 18,
+        "rollNumberStart": 37,
+        "rollNumberEnd": 54,
+        "isMockData": true
+      }
+    ]
   },
   {
     "id": "BAT-005",
     "department_id": "DEP-001",
     "batch_year": "2026-28",
+    "class_label": "1st Year",
     "semester": 1,
     "division": "B",
     "label": "MCA",
     "effective_from": "2026-12-01",
-    "effective_to": "2028-04-30"
+    "effective_to": "2028-04-30",
+    "totalStudents": 64,
+    "isMockData": true,
+    "labBatches": [
+      {
+        "batchId": "MCA-Y1-B1",
+        "batchName": "B1",
+        "studentCount": 22,
+        "rollNumberStart": 1,
+        "rollNumberEnd": 22,
+        "isMockData": true
+      },
+      {
+        "batchId": "MCA-Y1-B2",
+        "batchName": "B2",
+        "studentCount": 21,
+        "rollNumberStart": 23,
+        "rollNumberEnd": 43,
+        "isMockData": true
+      },
+      {
+        "batchId": "MCA-Y1-B3",
+        "batchName": "B3",
+        "studentCount": 21,
+        "rollNumberStart": 44,
+        "rollNumberEnd": 64,
+        "isMockData": true
+      }
+    ]
   },
   {
     "id": "BAT-006",
     "department_id": "DEP-001",
     "batch_year": "2025-27",
+    "class_label": "2nd Year",
     "semester": 3,
     "division": "B",
     "label": "MCA",
     "effective_from": "2025-12-01",
-    "effective_to": "2027-04-30"
+    "effective_to": "2027-04-30",
+    "totalStudents": 47,
+    "isMockData": true,
+    "labBatches": [
+      {
+        "batchId": "MCA-Y2-B1",
+        "batchName": "B1",
+        "studentCount": 24,
+        "rollNumberStart": 1,
+        "rollNumberEnd": 24,
+        "isMockData": true
+      },
+      {
+        "batchId": "MCA-Y2-B2",
+        "batchName": "B2",
+        "studentCount": 23,
+        "rollNumberStart": 25,
+        "rollNumberEnd": 47,
+        "isMockData": true
+      }
+    ]
   },
   {
     "id": "BAT-007",
     "department_id": "DEP-002",
     "batch_year": "2026-28",
+    "class_label": "1st Year",
     "semester": 1,
     "division": "B",
     "label": "MBA",
     "effective_from": "2026-12-01",
-    "effective_to": "2028-04-30"
+    "effective_to": "2028-04-30",
+    "totalStudents": 58,
+    "isMockData": true,
+    "labBatches": [
+      {
+        "batchId": "MBA-Y1-B1",
+        "batchName": "B1",
+        "studentCount": 29,
+        "rollNumberStart": 1,
+        "rollNumberEnd": 29,
+        "isMockData": true
+      },
+      {
+        "batchId": "MBA-Y1-B2",
+        "batchName": "B2",
+        "studentCount": 29,
+        "rollNumberStart": 30,
+        "rollNumberEnd": 58,
+        "isMockData": true
+      }
+    ]
   },
   {
     "id": "BAT-008",
     "department_id": "DEP-002",
     "batch_year": "2025-27",
+    "class_label": "2nd Year",
     "semester": 3,
     "division": "B",
     "label": "MBA",
     "effective_from": "2025-12-01",
-    "effective_to": "2027-04-30"
+    "effective_to": "2027-04-30",
+    "totalStudents": 43,
+    "isMockData": true,
+    "labBatches": [
+      {
+        "batchId": "MBA-Y2-B1",
+        "batchName": "B1",
+        "studentCount": 22,
+        "rollNumberStart": 1,
+        "rollNumberEnd": 22,
+        "isMockData": true
+      },
+      {
+        "batchId": "MBA-Y2-B2",
+        "batchName": "B2",
+        "studentCount": 21,
+        "rollNumberStart": 23,
+        "rollNumberEnd": 43,
+        "isMockData": true
+      }
+    ]
   }
 ]
