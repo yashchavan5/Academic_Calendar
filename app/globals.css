@@ -273,7 +273,9 @@ header nav button:not(.on):hover {
   margin-top: 10px;
   background: #fff;
   border: 1px solid var(--line);
-  transition: transform 0.18s, box-shadow 0.18s;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
 }
 
 .ap-line:hover {
@@ -350,7 +352,9 @@ header nav button:not(.on):hover {
   margin-right: 6px;
   border-radius: 10px;
   border-color: var(--red);
-  transition: transform 0.18s, box-shadow 0.18s;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
 }
 
 .ap-ok {

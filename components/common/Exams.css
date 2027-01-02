@@ -1,25 +1,136 @@
-.ex h2{margin:0;font-size:26px;letter-spacing:-.02em}
-.ex p{margin:4px 0;color:#64748b}
-.ex-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
-.ex button,.ex select,.ex input{border:1px solid #dbe0e8;border-radius:8px;padding:7px 12px;font-size:13px;margin:2px 4px 2px 0;background:#fff}
-.ex button{font-weight:600}
-.ex button.ex-main{background:#1b2559;border-color:#1b2559;color:#fff}
-.ex-top input{width:240px;max-width:100%}
-.ex-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:auto}
-.ex table{width:100%;border-collapse:collapse}
-.ex th,.ex td{border:0;border-bottom:1px solid #e8ecf2;padding:16px;text-align:left;vertical-align:middle;font-size:13px}
-.ex th{background:#f4f6f9;color:#475569;font-size:11px;padding:10px 16px}
-.ex td small{display:block;color:#64748b;font-family:system-ui,sans-serif}
-.ex .ex-mono{font-family:ui-monospace,monospace;white-space:nowrap}
-.ex .ex-end{text-align:right;white-space:nowrap}
-.ex button.ex-delete{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
-.ex-pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap}
-.ex-type{background:#ffe4e6;color:#be123c}
-.ex-Upcoming{background:#d1fae5;color:#047857}
-.ex-Today{background:#ffedd5;color:#c2410c}
-.ex-Completed{background:#e5e7eb;color:#4b5563}
-.ex-shade{position:fixed;inset:0;background:#0f172a66;display:grid;place-items:center;z-index:30;padding:16px}
-.ex-dialog{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:360px}
-.ex-dialog label{display:block;font-weight:600;font-size:13px;margin-bottom:10px}
-.ex-dialog label input{display:block;width:100%;margin-top:4px}
-.ex-dialog p{color:#b91c1c}
+.ex h2 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+.ex p {
+  margin: 4px 0;
+  color: #64748b;
+}
+.ex-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ex button,
+.ex select,
+.ex input {
+  border: 1px solid #dbe0e8;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 13px;
+  margin: 2px 4px 2px 0;
+  background: #fff;
+}
+.ex button {
+  font-weight: 600;
+}
+.ex button.ex-main {
+  background: #1b2559;
+  border-color: #1b2559;
+  color: #fff;
+}
+.ex-top input {
+  width: 240px;
+  max-width: 100%;
+}
+.ex-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: auto;
+}
+.ex table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ex th,
+.ex td {
+  border: 0;
+  border-bottom: 1px solid #e8ecf2;
+  padding: 16px;
+  text-align: left;
+  vertical-align: middle;
+  font-size: 13px;
+}
+.ex th {
+  background: #f4f6f9;
+  color: #475569;
+  font-size: 11px;
+  padding: 10px 16px;
+}
+.ex td small {
+  display: block;
+  color: #64748b;
+  font-family: system-ui, sans-serif;
+}
+.ex .ex-mono {
+  font-family: ui-monospace, monospace;
+  white-space: nowrap;
+}
+.ex .ex-end {
+  text-align: right;
+  white-space: nowrap;
+}
+.ex button.ex-delete {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+.ex-pill {
+  display: inline-block;
+  border-radius: 99px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ex-type {
+  background: #ffe4e6;
+  color: #be123c;
+}
+.ex-Upcoming {
+  background: #d1fae5;
+  color: #047857;
+}
+.ex-Today {
+  background: #ffedd5;
+  color: #c2410c;
+}
+.ex-Completed {
+  background: #e5e7eb;
+  color: #4b5563;
+}
+.ex-shade {
+  position: fixed;
+  inset: 0;
+  background: #0f172a66;
+  display: grid;
+  place-items: center;
+  z-index: 30;
+  padding: 16px;
+}
+.ex-dialog {
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px;
+  width: 100%;
+  max-width: 360px;
+}
+.ex-dialog label {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.ex-dialog label input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.ex-dialog p {
+  color: #b91c1c;
+}

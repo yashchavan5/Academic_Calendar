@@ -8,7 +8,9 @@ import Approvals from "./Approvals";
 // Connects the Approvals screen to the store
 export default function ApprovalsTab() {
   const { data, allData, user, update } = useStore();
-  const list = sessions(data, TERM.from, TERM.to).filter((s) => s.school === user.school && s.request);
+  const list = sessions(data, TERM.from, TERM.to).filter(
+    (s) => s.school === user.school && s.request,
+  );
   const decide = (s: Session, ok: boolean) =>
     update(
       `${ok ? "Approved" : "Rejected"} ${s.request!.action}: ${s.subject} ${s.on}`,
@@ -33,5 +35,11 @@ export default function ApprovalsTab() {
     decide(s, true);
   };
 
-  return <Approvals list={list} onApprove={approve} onReject={(s) => decide(s, false)} />;
+  return (
+    <Approvals
+      list={list}
+      onApprove={approve}
+      onReject={(s) => decide(s, false)}
+    />
+  );
 }

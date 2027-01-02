@@ -19,7 +19,14 @@ import { ClassCard } from "../shared/ClassCard";
 import { Select, Table, Tabs } from "../shared/ui";
 import "./Timetable.css";
 
-const SUBJECT_ACCENTS = ["#180d57", "#0f766e", "#1d4ed8", "#7c3aed", "#b45309", "#be123c"];
+const SUBJECT_ACCENTS = [
+  "#180d57",
+  "#0f766e",
+  "#1d4ed8",
+  "#7c3aed",
+  "#b45309",
+  "#be123c",
+];
 const END_PERIODS = [...PERIODS.slice(1), "18:00"];
 
 function subjectAccent(subject: string): string {
@@ -67,7 +74,9 @@ export default function Timetable() {
   const [school, setSchool] = useState(() => (isHod ? user.school : ""));
   const [programFilter, setProgramFilter] = useState("");
   const [building, setBuilding] = useState("");
-  const [room, setRoom] = useState(() => (isHod ? "" : data.rooms[0]?.code ?? ""));
+  const [room, setRoom] = useState(() =>
+    isHod ? "" : (data.rooms[0]?.code ?? ""),
+  );
 
   const [modal, setModal] = useState<ModalState | null>(null);
   const [form, setForm] = useState<FormState | null>(null);
@@ -103,12 +112,21 @@ export default function Timetable() {
     [data.slots, activeSchool],
   );
 
-  const deptPrograms = useMemo(() => uniq(deptSlots.map((s) => s.program)), [deptSlots]);
-  const deptSubjects = useMemo(() => uniq(deptSlots.map((s) => s.subject)), [deptSlots]);
+  const deptPrograms = useMemo(
+    () => uniq(deptSlots.map((s) => s.program)),
+    [deptSlots],
+  );
+  const deptSubjects = useMemo(
+    () => uniq(deptSlots.map((s) => s.subject)),
+    [deptSlots],
+  );
   const deptTeachers = useMemo(
     () =>
       data.users
-        .filter((u) => u.role !== "Admin" && (!activeSchool || u.school === activeSchool))
+        .filter(
+          (u) =>
+            u.role !== "Admin" && (!activeSchool || u.school === activeSchool),
+        )
         .map((u) => u.name)
         .sort(),
     [data.users, activeSchool],
@@ -166,7 +184,11 @@ export default function Timetable() {
     setSaving(false);
   };
 
-  const openScheduleModal = (dateStr: string, start: string, roomOverride?: string) => {
+  const openScheduleModal = (
+    dateStr: string,
+    start: string,
+    roomOverride?: string,
+  ) => {
     if (!isHod) return;
     const defaultSubject = deptSubjects[0] ?? "";
     const defaultTeacher = deptTeachers[0] ?? "";
@@ -174,7 +196,8 @@ export default function Timetable() {
     const defaultRoom =
       roomOverride ||
       room ||
-      deptSlots.find((s) => !defaultProgram || s.program === defaultProgram)?.room ||
+      deptSlots.find((s) => !defaultProgram || s.program === defaultProgram)
+        ?.room ||
       rooms[0]?.code ||
       data.rooms[0]?.code ||
       "";
@@ -213,7 +236,8 @@ export default function Timetable() {
       date: slot.date ?? session.on,
       day: slot.day,
       start: slot.start,
-      end: slot.end && slot.end > slot.start ? slot.end : defaultEnd(slot.start),
+      end:
+        slot.end && slot.end > slot.start ? slot.end : defaultEnd(slot.start),
       room: slot.room,
       type: slot.type,
     });
@@ -287,7 +311,9 @@ export default function Timetable() {
         },
       );
       syncGridFiltersAfterSave(newSlot);
-      setFeedback(`Scheduled ${newSlot.subject} on ${whenLabel} at ${newSlot.start}–${newSlot.end}.`);
+      setFeedback(
+        `Scheduled ${newSlot.subject} on ${whenLabel} at ${newSlot.start}–${newSlot.end}.`,
+      );
     } else {
       const updatedSlot: Slot = {
         id: modal.slot.id,
@@ -296,11 +322,15 @@ export default function Timetable() {
       update(
         `Updated ${updatedSlot.subject} (${updatedSlot.program}), ${whenLabel} ${updatedSlot.start}–${updatedSlot.end}`,
         (d) => {
-          d.slots = d.slots.map((s) => (s.id === updatedSlot.id ? updatedSlot : s));
+          d.slots = d.slots.map((s) =>
+            s.id === updatedSlot.id ? updatedSlot : s,
+          );
         },
       );
       syncGridFiltersAfterSave(updatedSlot);
-      setFeedback(`Updated ${updatedSlot.subject} on ${whenLabel} at ${updatedSlot.start}–${updatedSlot.end}.`);
+      setFeedback(
+        `Updated ${updatedSlot.subject} on ${whenLabel} at ${updatedSlot.start}–${updatedSlot.end}.`,
+      );
     }
     closeModal();
   };
@@ -308,19 +338,28 @@ export default function Timetable() {
   const handleDelete = (slot: Slot) => {
     if (saving) return;
     setSaving(true);
-    const whenLabel = slot.date ? `${slot.date} (${DAYS[slot.day]})` : DAYS[slot.day];
-    update(`Deleted ${slot.subject} (${slot.program}), ${whenLabel} ${slot.start}`, (d) => {
-      d.slots = d.slots.filter((s) => s.id !== slot.id);
-      Object.keys(d.records)
-        .filter((k) => k.startsWith(slot.id + "|"))
-        .forEach((k) => delete d.records[k]);
-    });
-    setFeedback(`Removed ${slot.subject} from ${slot.date ?? DAYS[slot.day]} ${slot.start}.`);
+    const whenLabel = slot.date
+      ? `${slot.date} (${DAYS[slot.day]})`
+      : DAYS[slot.day];
+    update(
+      `Deleted ${slot.subject} (${slot.program}), ${whenLabel} ${slot.start}`,
+      (d) => {
+        d.slots = d.slots.filter((s) => s.id !== slot.id);
+        Object.keys(d.records)
+          .filter((k) => k.startsWith(slot.id + "|"))
+          .forEach((k) => delete d.records[k]);
+      },
+    );
+    setFeedback(
+      `Removed ${slot.subject} from ${slot.date ?? DAYS[slot.day]} ${slot.start}.`,
+    );
     closeModal();
   };
 
   const freeRoomsAt = (d: string, p: string) => {
-    const isHoliday = data.items.some((i) => i.kind === "Holiday" && i.date === d);
+    const isHoliday = data.items.some(
+      (i) => i.kind === "Holiday" && i.date === d,
+    );
     if (isHoliday) return [];
     return rooms.filter(
       (r) =>
@@ -340,7 +379,8 @@ export default function Timetable() {
   };
 
   const freeSlotsCount = days.reduce(
-    (sum, d) => sum + PERIODS.reduce((rowSum, p) => rowSum + freeRoomsAt(d, p).length, 0),
+    (sum, d) =>
+      sum + PERIODS.reduce((rowSum, p) => rowSum + freeRoomsAt(d, p).length, 0),
     0,
   );
 
@@ -377,7 +417,12 @@ export default function Timetable() {
 
       <div className="bar noprint">
         {isHod && <span className="tt-hod-badge">Dept: {user.school}</span>}
-        <Select label="Week view" value={oneDay} options={week6} onPick={setOneDay} />
+        <Select
+          label="Week view"
+          value={oneDay}
+          options={week6}
+          onPick={setOneDay}
+        />
         {!isHod && (
           <Select
             label="All schools"
@@ -403,7 +448,11 @@ export default function Timetable() {
             setRoom("");
           }}
         />
-        <select aria-label="Room" value={room} onChange={(e) => setRoom(e.target.value)}>
+        <select
+          aria-label="Room"
+          value={room}
+          onChange={(e) => setRoom(e.target.value)}
+        >
           <option value="">All rooms</option>
           {data.rooms
             .filter((r) => !building || r.building === building)
@@ -418,7 +467,7 @@ export default function Timetable() {
             type="checkbox"
             checked={!room}
             onChange={(e) =>
-              setRoom(e.target.checked ? "" : data.rooms[0]?.code ?? "")
+              setRoom(e.target.checked ? "" : (data.rooms[0]?.code ?? ""))
             }
           />{" "}
           All rooms
@@ -428,7 +477,12 @@ export default function Timetable() {
       {feedback && (
         <div className="tt-toast" role="status" aria-live="polite">
           <span>{feedback}</span>
-          <button type="button" className="tt-close" aria-label="Dismiss" onClick={() => setFeedback("")}>
+          <button
+            type="button"
+            className="tt-close"
+            aria-label="Dismiss"
+            onClick={() => setFeedback("")}
+          >
             ×
           </button>
         </div>
@@ -447,7 +501,8 @@ export default function Timetable() {
           <>
             <progress value={booked} max={capacity || 1} />
             <span>
-              <b>{booked}</b> of {capacity} periods booked · <b className="red">{bad.length}</b> classes clashing
+              <b>{booked}</b> of {capacity} periods booked ·{" "}
+              <b className="red">{bad.length}</b> classes clashing
               {isHod && " · Click any empty slot to schedule a lecture"}
             </span>
           </>
@@ -477,16 +532,26 @@ export default function Timetable() {
                 <tr key={p}>
                   <th>{p}</th>
                   {days.map((d) => {
-                    const cellItems = shown.filter((s) => s.on === d && s.at === p);
+                    const cellItems = shown.filter(
+                      (s) => s.on === d && s.at === p,
+                    );
                     const slotBlockedByFilter =
-                      Boolean(programFilter && cellItems.some((s) => s.program === programFilter)) ||
+                      Boolean(
+                        programFilter &&
+                        cellItems.some((s) => s.program === programFilter),
+                      ) ||
                       Boolean(room && cellItems.some((s) => s.room === room));
 
                     if (!isHod) {
                       return (
                         <td key={d}>
                           {cellItems.map((s) => (
-                            <ClassCard key={s.key} s={s} readOnly clash={bad.includes(s)} />
+                            <ClassCard
+                              key={s.key}
+                              s={s}
+                              readOnly
+                              clash={bad.includes(s)}
+                            />
                           ))}
                         </td>
                       );
@@ -497,7 +562,9 @@ export default function Timetable() {
                       <td
                         key={d}
                         className={`tt-cell ${isEmpty ? "tt-cell-empty" : ""}`}
-                        onClick={isEmpty ? () => openScheduleModal(d, p) : undefined}
+                        onClick={
+                          isEmpty ? () => openScheduleModal(d, p) : undefined
+                        }
                       >
                         {cellItems.map((s) => {
                           const endLabel =
@@ -508,7 +575,11 @@ export default function Timetable() {
                               key={s.key}
                               type="button"
                               className={`tt-card ${s.type === "Lab" ? "lab" : ""} ${isClash ? "clash" : ""}`}
-                              style={{ "--tt-accent": subjectAccent(s.subject) } as CSSProperties}
+                              style={
+                                {
+                                  "--tt-accent": subjectAccent(s.subject),
+                                } as CSSProperties
+                              }
                               onClick={(e) => {
                                 e.stopPropagation();
                                 openLectureDetails(s);
@@ -529,7 +600,9 @@ export default function Timetable() {
                                 <span>Room {s.room}</span>
                                 <span>{s.who}</span>
                               </span>
-                              {isClash && <span className="tt-clash-tag">⚠ Clash</span>}
+                              {isClash && (
+                                <span className="tt-clash-tag">⚠ Clash</span>
+                              )}
                             </button>
                           );
                         })}
@@ -575,7 +648,9 @@ export default function Timetable() {
               <tr>
                 <th>Time</th>
                 {days.map((d) => {
-                  const holidayItem = data.items.find((i) => i.kind === "Holiday" && i.date === d);
+                  const holidayItem = data.items.find(
+                    (i) => i.kind === "Holiday" && i.date === d,
+                  );
                   return (
                     <th key={d} className={d === today ? "today" : ""}>
                       {DAYS[weekday(d)]}
@@ -597,13 +672,17 @@ export default function Timetable() {
                 <tr key={p}>
                   <th>{p}</th>
                   {days.map((d) => {
-                    const holidayItem = data.items.find((i) => i.kind === "Holiday" && i.date === d);
+                    const holidayItem = data.items.find(
+                      (i) => i.kind === "Holiday" && i.date === d,
+                    );
                     const available = freeRoomsAt(d, p);
                     const endLabel = defaultEnd(p);
                     return (
                       <td key={d} className="tt-cell">
                         {holidayItem ? (
-                          <div className="tt-free-empty">Holiday: {holidayItem.title}</div>
+                          <div className="tt-free-empty">
+                            Holiday: {holidayItem.title}
+                          </div>
                         ) : available.length === 0 ? (
                           <div className="tt-free-empty">All rooms booked</div>
                         ) : (
@@ -614,10 +693,14 @@ export default function Timetable() {
                                   key={r.code}
                                   type="button"
                                   className="tt-card tt-free-card"
-                                  onClick={() => openScheduleModal(d, p, r.code)}
+                                  onClick={() =>
+                                    openScheduleModal(d, p, r.code)
+                                  }
                                 >
                                   <span className="tt-card-top">
-                                    <span className="tt-free-pill">Available</span>
+                                    <span className="tt-free-pill">
+                                      Available
+                                    </span>
                                     <span className="tt-time">
                                       {p}–{endLabel}
                                     </span>
@@ -629,9 +712,14 @@ export default function Timetable() {
                                   </span>
                                 </button>
                               ) : (
-                                <div key={r.code} className="tt-card tt-free-card tt-free-static">
+                                <div
+                                  key={r.code}
+                                  className="tt-card tt-free-card tt-free-static"
+                                >
                                   <span className="tt-card-top">
-                                    <span className="tt-free-pill">Available</span>
+                                    <span className="tt-free-pill">
+                                      Available
+                                    </span>
                                     <span className="tt-time">
                                       {p}–{endLabel}
                                     </span>
@@ -659,7 +747,13 @@ export default function Timetable() {
       {view === "Overlaps" && (
         <Table
           head={["Date", "Time", "Room", "Class", "Faculty"]}
-          rows={bad.map((s) => [s.on, s.at, s.room, `${s.subject}, ${s.program}`, s.who])}
+          rows={bad.map((s) => [
+            s.on,
+            s.at,
+            s.room,
+            `${s.subject}, ${s.program}`,
+            s.who,
+          ])}
         />
       )}
 
@@ -673,7 +767,12 @@ export default function Timetable() {
             if (e.target === e.currentTarget && !saving) closeModal();
           }}
         >
-          <div className="tt-modal" role="dialog" aria-modal="true" aria-labelledby="tt-modal-title">
+          <div
+            className="tt-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tt-modal-title"
+          >
             <div className="tt-modal-head">
               <div>
                 <h3 id="tt-modal-title">
@@ -685,7 +784,8 @@ export default function Timetable() {
                 </h3>
                 <p className="tt-modal-sub">
                   Department: {user.school}
-                  {modal.mode === "view" && ` · ${extractSemester(modal.slot.program)}`}
+                  {modal.mode === "view" &&
+                    ` · ${extractSemester(modal.slot.program)}`}
                 </p>
               </div>
               <button
@@ -725,10 +825,14 @@ export default function Timetable() {
                       <span>{extractSemester(modal.slot.program)}</span>
                     </div>
                     <div className="tt-detail-item">
-                      <small>{modal.slot.date ? "Date & Time" : "Weekly Day & Time"}</small>
+                      <small>
+                        {modal.slot.date ? "Date & Time" : "Weekly Day & Time"}
+                      </small>
                       <span>
-                        {modal.slot.date ? `${modal.slot.date} (${DAYS[modal.slot.day]})` : DAYS[modal.slot.day]} ·{" "}
-                        {modal.slot.start}–
+                        {modal.slot.date
+                          ? `${modal.slot.date} (${DAYS[modal.slot.day]})`
+                          : DAYS[modal.slot.day]}{" "}
+                        · {modal.slot.start}–
                         {modal.slot.end && modal.slot.end > modal.slot.start
                           ? modal.slot.end
                           : defaultEnd(modal.slot.start)}
@@ -749,7 +853,8 @@ export default function Timetable() {
                   </div>
                   {confirmDelete && (
                     <div className="tt-error" role="alert">
-                      Are you sure you want to delete this scheduled lecture and its session records?
+                      Are you sure you want to delete this scheduled lecture and
+                      its session records?
                     </div>
                   )}
                 </div>
@@ -774,7 +879,11 @@ export default function Timetable() {
                     </button>
                   )}
                   <div className="tt-foot-right">
-                    <button type="button" disabled={saving} onClick={closeModal}>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={closeModal}
+                    >
                       Close
                     </button>
                     <button
@@ -872,8 +981,14 @@ export default function Timetable() {
                           onChange={(e) => {
                             const nextStart = e.target.value;
                             const nextEnd =
-                              form.end > nextStart ? form.end : defaultEnd(nextStart);
-                            setForm({ ...form, start: nextStart, end: nextEnd });
+                              form.end > nextStart
+                                ? form.end
+                                : defaultEnd(nextStart);
+                            setForm({
+                              ...form,
+                              start: nextStart,
+                              end: nextEnd,
+                            });
                             setFormError("");
                           }}
                         >
@@ -923,7 +1038,9 @@ export default function Timetable() {
                       </div>
                       <div className="tt-field">
                         <label>Semester</label>
-                        <div className="tt-readonly">{extractSemester(form.program)}</div>
+                        <div className="tt-readonly">
+                          {extractSemester(form.program)}
+                        </div>
                       </div>
                     </div>
 
@@ -956,7 +1073,10 @@ export default function Timetable() {
                           id="tt-type"
                           value={form.type}
                           onChange={(e) =>
-                            setForm({ ...form, type: e.target.value as Slot["type"] })
+                            setForm({
+                              ...form,
+                              type: e.target.value as Slot["type"],
+                            })
                           }
                         >
                           <option value="Lecture">Lecture</option>
@@ -1005,10 +1125,18 @@ export default function Timetable() {
 
                   <div className="tt-modal-foot">
                     <div className="tt-foot-right">
-                      <button type="button" disabled={saving} onClick={closeModal}>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={closeModal}
+                      >
                         Cancel
                       </button>
-                      <button type="submit" className="tt-btn-primary" disabled={saving}>
+                      <button
+                        type="submit"
+                        className="tt-btn-primary"
+                        disabled={saving}
+                      >
                         {saving ? "Saving…" : "Save Lecture"}
                       </button>
                     </div>

@@ -58,7 +58,10 @@
   justify-content: center;
   gap: 4px;
   opacity: 0;
-  transition: opacity 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+  transition:
+    opacity 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out;
 }
 
 .tt-cell-empty:hover .tt-add-hint,
@@ -104,7 +107,10 @@
   border-left: 4px solid var(--tt-accent, #180d57);
   background: #ffffff;
   color: #090202;
-  transition: transform 100ms ease-out, box-shadow 120ms ease-out, border-color 120ms ease-out;
+  transition:
+    transform 100ms ease-out,
+    box-shadow 120ms ease-out,
+    border-color 120ms ease-out;
 }
 
 .tt-card:last-of-type {

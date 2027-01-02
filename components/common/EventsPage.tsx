@@ -25,7 +25,10 @@ type FormState = {
   details: string;
 };
 
-function parseEventInfo(info: string): { timeLabel: string; venueLabel: string } {
+function parseEventInfo(info: string): {
+  timeLabel: string;
+  venueLabel: string;
+} {
   const parts = info
     .split("·")
     .map((p) => p.trim())
@@ -35,7 +38,10 @@ function parseEventInfo(info: string): { timeLabel: string; venueLabel: string }
   let timeLabel = "All day";
   const rest: string[] = [];
   for (const part of parts) {
-    if (/^\d{1,2}:\d{2}(\s*[–-]\s*\d{1,2}:\d{2})?$/.test(part) || /\b(AM|PM|24h|Afternoon|Morning)\b/i.test(part)) {
+    if (
+      /^\d{1,2}:\d{2}(\s*[–-]\s*\d{1,2}:\d{2})?$/.test(part) ||
+      /\b(AM|PM|24h|Afternoon|Morning)\b/i.test(part)
+    ) {
       if (timeLabel === "All day") timeLabel = part;
       else rest.push(part);
     } else {
@@ -49,10 +55,16 @@ function parseEventInfo(info: string): { timeLabel: string; venueLabel: string }
 }
 
 function buildInfoString(time: string, venue: string, details: string): string {
-  return [time.trim(), venue.trim(), details.trim()].filter(Boolean).join(" · ");
+  return [time.trim(), venue.trim(), details.trim()]
+    .filter(Boolean)
+    .join(" · ");
 }
 
-function splitInfoForEdit(info: string): { time: string; venue: string; details: string } {
+function splitInfoForEdit(info: string): {
+  time: string;
+  venue: string;
+  details: string;
+} {
   const parts = info
     .split("·")
     .map((p) => p.trim())
@@ -115,7 +127,10 @@ export default function EventsPage() {
       }
     };
     const onClickOutside = (e: MouseEvent) => {
-      if (filtersRef.current && !filtersRef.current.contains(e.target as Node)) {
+      if (
+        filtersRef.current &&
+        !filtersRef.current.contains(e.target as Node)
+      ) {
         setOpenMenu(null);
       }
     };
@@ -134,9 +149,17 @@ export default function EventsPage() {
       .map((item) => {
         const { timeLabel, venueLabel } = parseEventInfo(item.info);
         const statusKey: EventRow["statusKey"] =
-          item.date === today ? "today" : item.date > today ? "upcoming" : "completed";
+          item.date === today
+            ? "today"
+            : item.date > today
+              ? "upcoming"
+              : "completed";
         const statusLabel: EventRow["statusLabel"] =
-          statusKey === "today" ? "Today" : statusKey === "upcoming" ? "Upcoming" : "Completed";
+          statusKey === "today"
+            ? "Today"
+            : statusKey === "upcoming"
+              ? "Upcoming"
+              : "Completed";
         return {
           ...item,
           weekdayLabel: DAYS[weekday(item.date)] ?? "",
@@ -151,8 +174,10 @@ export default function EventsPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return events.filter((e) => {
-      const matchCategory = categoryFilter === "all" || e.kind === categoryFilter;
-      const matchStatus = statusFilter === "all" || e.statusKey === statusFilter;
+      const matchCategory =
+        categoryFilter === "all" || e.kind === categoryFilter;
+      const matchStatus =
+        statusFilter === "all" || e.statusKey === statusFilter;
       const matchQuery =
         !q ||
         e.title.toLowerCase().includes(q) ||
@@ -242,13 +267,27 @@ export default function EventsPage() {
   };
 
   const exportCsv = () => {
-    const q = (v: unknown) => `"${String(v ?? "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+    const q = (v: unknown) =>
+      `"${String(v ?? "")
+        .replace(/^[=+\-@]/, "'$&")
+        .replace(/"/g, '""')}"`;
     const rows = filtered.map((e) =>
-      [e.date, e.weekdayLabel, e.kind, e.title, e.timeLabel, e.venueLabel, e.statusLabel]
+      [
+        e.date,
+        e.weekdayLabel,
+        e.kind,
+        e.title,
+        e.timeLabel,
+        e.venueLabel,
+        e.statusLabel,
+      ]
         .map(q)
         .join(","),
     );
-    const csv = ["date,day,category,title,time,venue_details,status", ...rows].join("\n");
+    const csv = [
+      "date,day,category,title,time,venue_details,status",
+      ...rows,
+    ].join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download = "events-report.csv";
@@ -263,13 +302,22 @@ export default function EventsPage() {
         <div className="syl-title-wrap">
           <h2 className="syl-title">Academic Events &amp; Holidays</h2>
           <p className="syl-subtitle">
-            University calendar · <span className="syl-mono">{events.length}</span> scheduled events &amp; holidays · Today is{" "}
-            <span className="syl-mono">{today}</span>
+            University calendar ·{" "}
+            <span className="syl-mono">{events.length}</span> scheduled events
+            &amp; holidays · Today is <span className="syl-mono">{today}</span>
           </p>
         </div>
         <div className="syl-header-actions">
           <button type="button" className="syl-btn" onClick={exportCsv}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
@@ -277,8 +325,20 @@ export default function EventsPage() {
             Export report
           </button>
           {canManage && (
-            <button type="button" className="syl-btn syl-btn-primary" onClick={openCreateModal}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <button
+              type="button"
+              className="syl-btn syl-btn-primary"
+              onClick={openCreateModal}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
@@ -299,41 +359,71 @@ export default function EventsPage() {
                 className={`syl-btn syl-filter-btn ${categoryFilter !== "all" ? "active" : ""}`}
                 aria-haspopup="listbox"
                 aria-expanded={openMenu === "category"}
-                onClick={() => setOpenMenu((m) => (m === "category" ? null : "category"))}
+                onClick={() =>
+                  setOpenMenu((m) => (m === "category" ? null : "category"))
+                }
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
                   <rect x="3" y="4" width="18" height="18" rx="2" />
                   <line x1="16" y1="2" x2="16" y2="6" />
                   <line x1="8" y1="2" x2="8" y2="6" />
                   <line x1="3" y1="10" x2="21" y2="10" />
                 </svg>
-                <span>Category: {categoryFilter === "all" ? "All" : categoryFilter}</span>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <span>
+                  Category: {categoryFilter === "all" ? "All" : categoryFilter}
+                </span>
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
               </button>
               {openMenu === "category" && (
-                <div className="syl-menu" role="listbox" aria-label="Filter by category">
-                  {(["all", "Event", "Holiday"] as EventCategory[]).map((cat) => {
-                    const count =
-                      cat === "all" ? events.length : events.filter((e) => e.kind === cat).length;
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        role="option"
-                        aria-selected={categoryFilter === cat}
-                        className={`syl-menu-item ${categoryFilter === cat ? "selected" : ""}`}
-                        onClick={() => {
-                          setCategoryFilter(cat);
-                          setOpenMenu(null);
-                        }}
-                      >
-                        <span>{cat === "all" ? "All categories" : cat}</span>
-                        <span className="syl-mono syl-menu-count">{count}</span>
-                      </button>
-                    );
-                  })}
+                <div
+                  className="syl-menu"
+                  role="listbox"
+                  aria-label="Filter by category"
+                >
+                  {(["all", "Event", "Holiday"] as EventCategory[]).map(
+                    (cat) => {
+                      const count =
+                        cat === "all"
+                          ? events.length
+                          : events.filter((e) => e.kind === cat).length;
+                      return (
+                        <button
+                          key={cat}
+                          type="button"
+                          role="option"
+                          aria-selected={categoryFilter === cat}
+                          className={`syl-menu-item ${categoryFilter === cat ? "selected" : ""}`}
+                          onClick={() => {
+                            setCategoryFilter(cat);
+                            setOpenMenu(null);
+                          }}
+                        >
+                          <span>{cat === "all" ? "All categories" : cat}</span>
+                          <span className="syl-mono syl-menu-count">
+                            {count}
+                          </span>
+                        </button>
+                      );
+                    },
+                  )}
                 </div>
               )}
             </div>
@@ -345,9 +435,19 @@ export default function EventsPage() {
                 className={`syl-btn syl-filter-btn ${statusFilter !== "all" ? "active" : ""}`}
                 aria-haspopup="listbox"
                 aria-expanded={openMenu === "status"}
-                onClick={() => setOpenMenu((m) => (m === "status" ? null : "status"))}
+                onClick={() =>
+                  setOpenMenu((m) => (m === "status" ? null : "status"))
+                }
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
                   <circle cx="12" cy="12" r="10" />
                   <polyline points="12 6 12 12 16 14" />
                 </svg>
@@ -361,12 +461,24 @@ export default function EventsPage() {
                         ? "Upcoming"
                         : "Completed"}
                 </span>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
               </button>
               {openMenu === "status" && (
-                <div className="syl-menu" role="listbox" aria-label="Filter by status">
+                <div
+                  className="syl-menu"
+                  role="listbox"
+                  aria-label="Filter by status"
+                >
                   {(
                     [
                       ["all", "All statuses"],
@@ -376,7 +488,9 @@ export default function EventsPage() {
                     ] as [EventStatusFilter, string][]
                   ).map(([key, label]) => {
                     const count =
-                      key === "all" ? events.length : events.filter((e) => e.statusKey === key).length;
+                      key === "all"
+                        ? events.length
+                        : events.filter((e) => e.statusKey === key).length;
                     return (
                       <button
                         key={key}
@@ -408,7 +522,14 @@ export default function EventsPage() {
           >
             <div className="syl-search-wrap">
               <span className="syl-search-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
                   <circle cx="11" cy="11" r="8" />
                   <line x1="21" y1="21" x2="16.65" y2="16.65" />
                 </svg>
@@ -451,23 +572,30 @@ export default function EventsPage() {
                         : item.statusKey === "today"
                           ? "behind"
                           : "neutral";
-                    const catBadge = item.kind === "Holiday" ? "behind" : "info";
+                    const catBadge =
+                      item.kind === "Holiday" ? "behind" : "info";
                     return (
                       <tr key={item.id}>
                         <td>
                           <span className="syl-subj-name">{item.title}</span>
-                          {item.info && <span className="syl-subj-meta">{item.info}</span>}
+                          {item.info && (
+                            <span className="syl-subj-meta">{item.info}</span>
+                          )}
                         </td>
                         <td>
                           <span className="syl-mono">{item.date}</span>
-                          <span className="syl-subj-meta">{item.weekdayLabel}</span>
+                          <span className="syl-subj-meta">
+                            {item.weekdayLabel}
+                          </span>
                         </td>
                         <td>
                           <span className="syl-mono">{item.timeLabel}</span>
                         </td>
                         <td>{item.venueLabel}</td>
                         <td>
-                          <span className={`syl-badge ${catBadge}`}>{item.kind}</span>
+                          <span className={`syl-badge ${catBadge}`}>
+                            {item.kind}
+                          </span>
                         </td>
                         <td>
                           <span className={`syl-badge ${statusBadge}`}>
@@ -509,7 +637,10 @@ export default function EventsPage() {
           ) : (
             <div className="syl-empty">
               <h3>No matching events found</h3>
-              <p>Clear your search, category, or status filter to view all {events.length} item(s).</p>
+              <p>
+                Clear your search, category, or status filter to view all{" "}
+                {events.length} item(s).
+              </p>
               <button
                 type="button"
                 className="syl-btn syl-btn-subtle"
@@ -534,11 +665,18 @@ export default function EventsPage() {
             if (e.target === e.currentTarget) setModalMode(null);
           }}
         >
-          <div className="syl-modal" role="dialog" aria-modal="true" aria-labelledby="ev-modal-title">
+          <div
+            className="syl-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ev-modal-title"
+          >
             <header className="syl-drawer-head">
               <div>
                 <h2 id="ev-modal-title" className="syl-drawer-title">
-                  {modalMode === "create" ? "Add Event / Holiday" : "Edit Event / Holiday"}
+                  {modalMode === "create"
+                    ? "Add Event / Holiday"
+                    : "Edit Event / Holiday"}
                 </h2>
                 <p className="syl-drawer-sub">
                   Updates appear on calendars and holiday checks immediately.
@@ -550,7 +688,15 @@ export default function EventsPage() {
                 aria-label="Close modal"
                 onClick={() => setModalMode(null)}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
                   <line x1="18" y1="6" x2="6" y2="18" />
                   <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
@@ -577,7 +723,10 @@ export default function EventsPage() {
                       id="ev-kind"
                       value={form.kind}
                       onChange={(e) =>
-                        setForm({ ...form, kind: e.target.value as "Event" | "Holiday" })
+                        setForm({
+                          ...form,
+                          kind: e.target.value as "Event" | "Holiday",
+                        })
                       }
                     >
                       <option value="Event">Event</option>
@@ -620,7 +769,9 @@ export default function EventsPage() {
                       type="text"
                       placeholder="e.g. 16:00 or All day"
                       value={form.time}
-                      onChange={(e) => setForm({ ...form, time: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, time: e.target.value })
+                      }
                     />
                   </div>
                   <div className="syl-field">
@@ -630,25 +781,35 @@ export default function EventsPage() {
                       type="text"
                       placeholder="e.g. Auditorium"
                       value={form.venue}
-                      onChange={(e) => setForm({ ...form, venue: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, venue: e.target.value })
+                      }
                     />
                   </div>
                 </div>
 
                 <div className="syl-field">
-                  <label htmlFor="ev-details">Additional Details (optional)</label>
+                  <label htmlFor="ev-details">
+                    Additional Details (optional)
+                  </label>
                   <input
                     id="ev-details"
                     type="text"
                     placeholder="e.g. All schools · Mandatory attendance"
                     value={form.details}
-                    onChange={(e) => setForm({ ...form, details: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, details: e.target.value })
+                    }
                   />
                 </div>
               </div>
 
               <footer className="syl-drawer-foot">
-                <button type="button" className="syl-btn" onClick={() => setModalMode(null)}>
+                <button
+                  type="button"
+                  className="syl-btn"
+                  onClick={() => setModalMode(null)}
+                >
                   Cancel
                 </button>
                 <button type="submit" className="syl-btn syl-btn-primary">
@@ -668,7 +829,12 @@ export default function EventsPage() {
             if (e.target === e.currentTarget) setDeleteTarget(null);
           }}
         >
-          <div className="syl-modal" role="dialog" aria-modal="true" aria-labelledby="ev-del-title">
+          <div
+            className="syl-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ev-del-title"
+          >
             <header className="syl-drawer-head">
               <div>
                 <h2 id="ev-del-title" className="syl-drawer-title">
@@ -684,7 +850,15 @@ export default function EventsPage() {
                 aria-label="Close modal"
                 onClick={() => setDeleteTarget(null)}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
                   <line x1="18" y1="6" x2="6" y2="18" />
                   <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
@@ -692,12 +866,17 @@ export default function EventsPage() {
             </header>
             <div className="syl-modal-body">
               <div className="syl-detail-box">
-                Are you sure you want to remove <strong>{deleteTarget.title}</strong> on{" "}
+                Are you sure you want to remove{" "}
+                <strong>{deleteTarget.title}</strong> on{" "}
                 <span className="syl-mono">{deleteTarget.date}</span>?
               </div>
             </div>
             <footer className="syl-drawer-foot">
-              <button type="button" className="syl-btn" onClick={() => setDeleteTarget(null)}>
+              <button
+                type="button"
+                className="syl-btn"
+                onClick={() => setDeleteTarget(null)}
+              >
                 Cancel
               </button>
               <button
@@ -714,7 +893,15 @@ export default function EventsPage() {
 
       {toast && (
         <div className="syl-toast" role="status" aria-live="polite">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8ad6b6" strokeWidth="2" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#8ad6b6"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
             <polyline points="22 4 12 14.01 9 11.01" />
           </svg>

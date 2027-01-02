@@ -13,11 +13,27 @@ import classRecords from "./db/class_records.json";
 import audit from "./db/audit.json";
 
 export const TERM = { from: "2026-12-01", to: "2027-04-30" };
-export const PERIODS = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
+export const PERIODS = [
+  "08:00",
+  "09:00",
+  "10:00",
+  "11:00",
+  "12:00",
+  "13:00",
+  "14:00",
+  "15:00",
+  "16:00",
+  "17:00",
+];
 
-const byId = <T extends { id: string }>(list: T[]) => new Map(list.map((x) => [x.id, x]));
-const dept = byId(departments), room = byId(rooms), user = byId(users);
-const subject = byId(subjects), batch = byId(batches), link = byId(batchSubjects);
+const byId = <T extends { id: string }>(list: T[]) =>
+  new Map(list.map((x) => [x.id, x]));
+const dept = byId(departments),
+  room = byId(rooms),
+  user = byId(users);
+const subject = byId(subjects),
+  batch = byId(batches),
+  link = byId(batchSubjects);
 const SEM = ["", "I", "II", "III", "IV"];
 const KIND = { holiday: "Holiday", exam: "Exam" } as const;
 
@@ -38,9 +54,21 @@ const slots: Slot[] = timetable.map((t) => {
 });
 
 type RawRecord = {
-  slot_id: string; class_date: string; status: string; present?: number; total?: number; topic?: string;
-  new_date?: string; new_start?: string; substitute_id?: string;
-  request?: { action: string; new_date?: string; new_start?: string; substitute_id?: string };
+  slot_id: string;
+  class_date: string;
+  status: string;
+  present?: number;
+  total?: number;
+  topic?: string;
+  new_date?: string;
+  new_start?: string;
+  substitute_id?: string;
+  request?: {
+    action: string;
+    new_date?: string;
+    new_start?: string;
+    substitute_id?: string;
+  };
 };
 const name = (id?: string) => (id ? user.get(id)!.name : undefined);
 
@@ -70,7 +98,11 @@ export const seed: Data = {
   rooms: rooms.map(({ code, name, building }) => ({ code, name, building })),
   users: users
     .filter((u) => u.is_active)
-    .map((u) => ({ name: u.name, role: u.role as Role, school: dept.get(u.department_id ?? "")?.name ?? "" })),
+    .map((u) => ({
+      name: u.name,
+      role: u.role as Role,
+      school: dept.get(u.department_id ?? "")?.name ?? "",
+    })),
   items: [
     ...holidays.map((h) => ({
       id: h.id,
@@ -79,8 +111,18 @@ export const seed: Data = {
       title: h.title,
       info: (h as { info?: string }).info ?? "",
     })),
-    ...events.map((e) => ({ id: e.id, kind: "Event" as const, date: e.event_date, title: e.title, info: e.info })),
+    ...events.map((e) => ({
+      id: e.id,
+      kind: "Event" as const,
+      date: e.event_date,
+      title: e.title,
+      info: e.info,
+    })),
   ],
   records,
-  audit: audit.map((a) => ({ time: a.time, by: user.get(a.user_id)!.name, text: a.text })),
+  audit: audit.map((a) => ({
+    time: a.time,
+    by: user.get(a.user_id)!.name,
+    text: a.text,
+  })),
 };

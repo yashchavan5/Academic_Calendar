@@ -23,7 +23,11 @@
   gap: 24px;
   color: var(--syl-ink);
   padding: 12px 4px 48px;
-  font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  font-family:
+    "IBM Plex Sans",
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
 
 .syl *,
@@ -98,7 +102,9 @@
   border: 1px solid var(--syl-border);
   background: var(--syl-card);
   color: var(--syl-ink);
-  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out;
 }
 
 .syl-btn:hover:not(:disabled) {
@@ -154,9 +160,15 @@
   flex-shrink: 0;
 }
 
-.syl-dot.critical { background: var(--syl-red); }
-.syl-dot.behind { background: var(--syl-amber); }
-.syl-dot.ontrack { background: var(--syl-green); }
+.syl-dot.critical {
+  background: var(--syl-red);
+}
+.syl-dot.behind {
+  background: var(--syl-amber);
+}
+.syl-dot.ontrack {
+  background: var(--syl-green);
+}
 
 .syl-filters {
   display: flex;
@@ -217,7 +229,9 @@
   font-size: 12.5px;
   font-weight: 500;
   text-align: center;
-  transition: background-color 120ms ease-out, color 120ms ease-out;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
 }
 
 .syl-div-cell.has-data {
@@ -415,9 +429,15 @@
   border-radius: 9999px;
 }
 
-.syl-fill.ontrack { background: var(--syl-green); }
-.syl-fill.behind { background: var(--syl-amber); }
-.syl-fill.critical { background: var(--syl-red); }
+.syl-fill.ontrack {
+  background: var(--syl-green);
+}
+.syl-fill.behind {
+  background: var(--syl-amber);
+}
+.syl-fill.critical {
+  background: var(--syl-red);
+}
 
 .syl-badge {
   display: inline-flex;
@@ -511,7 +531,11 @@
   display: flex;
   flex-direction: column;
   color: #1b1b1f;
-  font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  font-family:
+    "IBM Plex Sans",
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
 
 .syl-drawer-head {
@@ -591,9 +615,15 @@
   color: #1b1b1f;
 }
 
-.syl-metric-val.critical { color: #ba1a1a; }
-.syl-metric-val.behind { color: #b45309; }
-.syl-metric-val.ontrack { color: #196b51; }
+.syl-metric-val.critical {
+  color: #ba1a1a;
+}
+.syl-metric-val.behind {
+  color: #b45309;
+}
+.syl-metric-val.ontrack {
+  color: #196b51;
+}
 
 .syl-drawer-tabs {
   padding: 0 24px;
@@ -850,7 +880,11 @@
   display: flex;
   flex-direction: column;
   color: #1b1b1f;
-  font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  font-family:
+    "IBM Plex Sans",
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
 
 .syl-modal * {
@@ -1029,7 +1063,10 @@
   font-size: 13.5px;
   line-height: 20px;
   font-weight: 500;
-  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out;
 }
 
 .syl-range-btn:hover {

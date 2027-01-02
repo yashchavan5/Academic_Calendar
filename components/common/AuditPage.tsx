@@ -43,7 +43,11 @@ function parseCategory(text: string): string {
     if (m) return m[1];
     return "Compliance Audit";
   }
-  if (lower.startsWith("completed:") || lower.startsWith("started:") || lower.startsWith("reopened:")) {
+  if (
+    lower.startsWith("completed:") ||
+    lower.startsWith("started:") ||
+    lower.startsWith("reopened:")
+  ) {
     return "Academic Session";
   }
   if (
@@ -55,7 +59,11 @@ function parseCategory(text: string): string {
   ) {
     return "Schedule Change";
   }
-  if (lower.includes("event") || lower.includes("holiday") || lower.includes("exam")) {
+  if (
+    lower.includes("event") ||
+    lower.includes("holiday") ||
+    lower.includes("exam")
+  ) {
     return "Calendar & Events";
   }
   if (
@@ -69,12 +77,25 @@ function parseCategory(text: string): string {
   return "Administration";
 }
 
-function parseStatus(text: string): { status: AuditStatus; statusLabel: AuditRow["statusLabel"] } {
+function parseStatus(text: string): {
+  status: AuditStatus;
+  statusLabel: AuditRow["statusLabel"];
+} {
   const lower = text.toLowerCase();
-  if (lower.includes("[flagged]") || lower.includes("rejected") || lower.includes("deleted") || lower.includes("removed") || lower.includes("cancel")) {
+  if (
+    lower.includes("[flagged]") ||
+    lower.includes("rejected") ||
+    lower.includes("deleted") ||
+    lower.includes("removed") ||
+    lower.includes("cancel")
+  ) {
     return { status: "closed", statusLabel: "Flagged" };
   }
-  if (lower.includes("[pending]") || lower.includes("requested") || lower.includes("started")) {
+  if (
+    lower.includes("[pending]") ||
+    lower.includes("requested") ||
+    lower.includes("started")
+  ) {
     return { status: "pending", statusLabel: "Pending" };
   }
   return { status: "completed", statusLabel: "Completed" };
@@ -117,7 +138,9 @@ export default function AuditPage() {
   const [departmentFilter, setDepartmentFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<"all" | AuditStatus>("all");
   const [search, setSearch] = useState("");
-  const [openMenu, setOpenMenu] = useState<"category" | "department" | "status" | null>(null);
+  const [openMenu, setOpenMenu] = useState<
+    "category" | "department" | "status" | null
+  >(null);
 
   const [selectedRow, setSelectedRow] = useState<AuditRow | null>(null);
   const [logModalOpen, setLogModalOpen] = useState(false);
@@ -148,7 +171,10 @@ export default function AuditPage() {
       }
     };
     const onClickOutside = (e: MouseEvent) => {
-      if (filtersRef.current && !filtersRef.current.contains(e.target as Node)) {
+      if (
+        filtersRef.current &&
+        !filtersRef.current.contains(e.target as Node)
+      ) {
         setOpenMenu(null);
       }
     };
@@ -170,12 +196,20 @@ export default function AuditPage() {
     return { schoolMap, roleMap };
   }, [allData.users]);
 
-  const knownSchools = useMemo(() => uniq(allData.slots.map((s) => s.school)), [allData.slots]);
+  const knownSchools = useMemo(
+    () => uniq(allData.slots.map((s) => s.school)),
+    [allData.slots],
+  );
 
   const rows = useMemo<AuditRow[]>(() => {
     return data.audit.map((entry, idx) => {
       const category = parseCategory(entry.text);
-      const department = inferDepartment(entry.by, entry.text, userMaps.schoolMap, knownSchools);
+      const department = inferDepartment(
+        entry.by,
+        entry.text,
+        userMaps.schoolMap,
+        knownSchools,
+      );
       const { status, statusLabel } = parseStatus(entry.text);
       return {
         index: idx,
@@ -193,13 +227,18 @@ export default function AuditPage() {
   }, [data.audit, userMaps, knownSchools]);
 
   const categories = useMemo(() => uniq(rows.map((r) => r.category)), [rows]);
-  const departments = useMemo(() => uniq(rows.map((r) => r.department)), [rows]);
+  const departments = useMemo(
+    () => uniq(rows.map((r) => r.department)),
+    [rows],
+  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return rows.filter((r) => {
-      const matchCat = categoryFilter === "all" || r.category === categoryFilter;
-      const matchDept = departmentFilter === "all" || r.department === departmentFilter;
+      const matchCat =
+        categoryFilter === "all" || r.category === categoryFilter;
+      const matchDept =
+        departmentFilter === "all" || r.department === departmentFilter;
       const matchStatus = statusFilter === "all" || r.status === statusFilter;
       const matchQuery =
         !q ||
@@ -241,16 +280,26 @@ export default function AuditPage() {
   };
 
   const exportCsv = () => {
-    const q = (v: unknown) => `"${String(v ?? "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+    const q = (v: unknown) =>
+      `"${String(v ?? "")
+        .replace(/^[=+\-@]/, "'$&")
+        .replace(/"/g, '""')}"`;
     const csvRows = filtered.map((r) =>
-      [r.title, r.category, r.department, r.date, r.assignedBy, r.statusLabel].map(q).join(","),
+      [r.title, r.category, r.department, r.date, r.assignedBy, r.statusLabel]
+        .map(q)
+        .join(","),
     );
-    const csv = ["title,category,department,date,assigned_person,status", ...csvRows].join("\n");
+    const csv = [
+      "title,category,department,date,assigned_person,status",
+      ...csvRows,
+    ].join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download = "audit-report.csv";
     a.click();
-    setToast(`Exported ${filtered.length} audit entry(ies) to audit-report.csv`);
+    setToast(
+      `Exported ${filtered.length} audit entry(ies) to audit-report.csv`,
+    );
   };
 
   return (
@@ -260,12 +309,22 @@ export default function AuditPage() {
         <div className="syl-title-wrap">
           <h2 className="syl-title">Audit Log &amp; Reviews</h2>
           <p className="syl-subtitle">
-            Academic governance trail · <span className="syl-mono">{rows.length}</span> recorded activities across departments
+            Academic governance trail ·{" "}
+            <span className="syl-mono">{rows.length}</span> recorded activities
+            across departments
           </p>
         </div>
         <div className="syl-header-actions">
           <button type="button" className="syl-btn" onClick={exportCsv}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
@@ -273,8 +332,20 @@ export default function AuditPage() {
             Export report
           </button>
           {canLogAudit && (
-            <button type="button" className="syl-btn syl-btn-primary" onClick={openLogModal}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <button
+              type="button"
+              className="syl-btn syl-btn-primary"
+              onClick={openLogModal}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
@@ -295,15 +366,31 @@ export default function AuditPage() {
                 className={`syl-btn syl-filter-btn ${categoryFilter !== "all" ? "active" : ""}`}
                 aria-haspopup="listbox"
                 aria-expanded={openMenu === "category"}
-                onClick={() => setOpenMenu((m) => (m === "category" ? null : "category"))}
+                onClick={() =>
+                  setOpenMenu((m) => (m === "category" ? null : "category"))
+                }
               >
-                <span>Category: {categoryFilter === "all" ? "All" : categoryFilter}</span>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <span>
+                  Category: {categoryFilter === "all" ? "All" : categoryFilter}
+                </span>
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
               </button>
               {openMenu === "category" && (
-                <div className="syl-menu" role="listbox" aria-label="Filter by audit category">
+                <div
+                  className="syl-menu"
+                  role="listbox"
+                  aria-label="Filter by audit category"
+                >
                   <button
                     type="button"
                     role="option"
@@ -315,7 +402,9 @@ export default function AuditPage() {
                     }}
                   >
                     <span>All categories</span>
-                    <span className="syl-mono syl-menu-count">{rows.length}</span>
+                    <span className="syl-mono syl-menu-count">
+                      {rows.length}
+                    </span>
                   </button>
                   {categories.map((cat) => (
                     <button
@@ -346,15 +435,32 @@ export default function AuditPage() {
                 className={`syl-btn syl-filter-btn ${departmentFilter !== "all" ? "active" : ""}`}
                 aria-haspopup="listbox"
                 aria-expanded={openMenu === "department"}
-                onClick={() => setOpenMenu((m) => (m === "department" ? null : "department"))}
+                onClick={() =>
+                  setOpenMenu((m) => (m === "department" ? null : "department"))
+                }
               >
-                <span>Department: {departmentFilter === "all" ? "All" : departmentFilter}</span>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <span>
+                  Department:{" "}
+                  {departmentFilter === "all" ? "All" : departmentFilter}
+                </span>
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
               </button>
               {openMenu === "department" && (
-                <div className="syl-menu" role="listbox" aria-label="Filter by department">
+                <div
+                  className="syl-menu"
+                  role="listbox"
+                  aria-label="Filter by department"
+                >
                   <button
                     type="button"
                     role="option"
@@ -366,7 +472,9 @@ export default function AuditPage() {
                     }}
                   >
                     <span>All departments</span>
-                    <span className="syl-mono syl-menu-count">{rows.length}</span>
+                    <span className="syl-mono syl-menu-count">
+                      {rows.length}
+                    </span>
                   </button>
                   {departments.map((dept) => (
                     <button
@@ -397,7 +505,9 @@ export default function AuditPage() {
                 className={`syl-btn syl-filter-btn ${statusFilter !== "all" ? "active" : ""}`}
                 aria-haspopup="listbox"
                 aria-expanded={openMenu === "status"}
-                onClick={() => setOpenMenu((m) => (m === "status" ? null : "status"))}
+                onClick={() =>
+                  setOpenMenu((m) => (m === "status" ? null : "status"))
+                }
               >
                 <span>
                   Status:{" "}
@@ -409,12 +519,24 @@ export default function AuditPage() {
                         ? "Pending"
                         : "Flagged"}
                 </span>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
               </button>
               {openMenu === "status" && (
-                <div className="syl-menu" role="listbox" aria-label="Filter by audit status">
+                <div
+                  className="syl-menu"
+                  role="listbox"
+                  aria-label="Filter by audit status"
+                >
                   {(
                     [
                       ["all", "All statuses"],
@@ -436,7 +558,9 @@ export default function AuditPage() {
                     >
                       <span>{label}</span>
                       <span className="syl-mono syl-menu-count">
-                        {key === "all" ? rows.length : rows.filter((r) => r.status === key).length}
+                        {key === "all"
+                          ? rows.length
+                          : rows.filter((r) => r.status === key).length}
                       </span>
                     </button>
                   ))}
@@ -454,7 +578,14 @@ export default function AuditPage() {
           >
             <div className="syl-search-wrap">
               <span className="syl-search-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
                   <circle cx="11" cy="11" r="8" />
                   <line x1="21" y1="21" x2="16.65" y2="16.65" />
                 </svg>
@@ -515,12 +646,20 @@ export default function AuditPage() {
                             if (sep > 0 && sep < 40) {
                               return (
                                 <>
-                                  <span className="syl-class-name">{row.title.slice(0, sep)}</span>
-                                  <span className="syl-subj-meta">{row.title.slice(sep + 2)}</span>
+                                  <span className="syl-class-name">
+                                    {row.title.slice(0, sep)}
+                                  </span>
+                                  <span className="syl-subj-meta">
+                                    {row.title.slice(sep + 2)}
+                                  </span>
                                 </>
                               );
                             }
-                            return <span className="syl-class-name">{row.title}</span>;
+                            return (
+                              <span className="syl-class-name">
+                                {row.title}
+                              </span>
+                            );
                           })()}
                         </td>
                         <td>
@@ -531,8 +670,12 @@ export default function AuditPage() {
                           <span className="syl-mono">{row.date}</span>
                         </td>
                         <td>
-                          <span className="syl-class-name">{row.assignedBy}</span>
-                          <span className="syl-subj-meta">{row.assignedRole}</span>
+                          <span className="syl-class-name">
+                            {row.assignedBy}
+                          </span>
+                          <span className="syl-subj-meta">
+                            {row.assignedRole}
+                          </span>
                         </td>
                         <td>
                           <span className={`syl-badge ${badgeClass}`}>
@@ -559,7 +702,15 @@ export default function AuditPage() {
                             }}
                           >
                             View details
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                            <svg
+                              width="16"
+                              height="16"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              aria-hidden="true"
+                            >
                               <polyline points="9 18 15 12 9 6" />
                             </svg>
                           </button>
@@ -573,7 +724,10 @@ export default function AuditPage() {
           ) : (
             <div className="syl-empty">
               <h3>No matching audit entries found</h3>
-              <p>Clear your search or filters to view all {rows.length} audit entry(ies).</p>
+              <p>
+                Clear your search or filters to view all {rows.length} audit
+                entry(ies).
+              </p>
               <button
                 type="button"
                 className="syl-btn syl-btn-subtle"
@@ -595,7 +749,12 @@ export default function AuditPage() {
       {selectedRow && (
         <>
           <div className="syl-backdrop" onClick={() => setSelectedRow(null)} />
-          <aside className="syl-drawer" role="dialog" aria-modal="true" aria-labelledby="aud-drawer-title">
+          <aside
+            className="syl-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="aud-drawer-title"
+          >
             <header className="syl-drawer-head">
               <div>
                 <div className="syl-drawer-code-row">
@@ -625,7 +784,15 @@ export default function AuditPage() {
                 aria-label="Close drawer"
                 onClick={() => setSelectedRow(null)}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
                   <line x1="18" y1="6" x2="6" y2="18" />
                   <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
@@ -659,7 +826,10 @@ export default function AuditPage() {
 
             <div className="syl-drawer-body">
               <div className="syl-faculty-card">
-                <div className="syl-kv-list" style={{ borderTop: 0, paddingTop: 0 }}>
+                <div
+                  className="syl-kv-list"
+                  style={{ borderTop: 0, paddingTop: 0 }}
+                >
                   <div className="syl-kv">
                     <span>Audit Date</span>
                     <span className="syl-mono">{selectedRow.date}</span>
@@ -676,12 +846,18 @@ export default function AuditPage() {
               </div>
               <div className="syl-detail-box">
                 <strong>Recorded Activity</strong>
-                <p style={{ margin: "6px 0 0", color: "#45464f" }}>{selectedRow.title}</p>
+                <p style={{ margin: "6px 0 0", color: "#45464f" }}>
+                  {selectedRow.title}
+                </p>
               </div>
             </div>
 
             <footer className="syl-drawer-foot">
-              <button type="button" className="syl-btn" onClick={() => setSelectedRow(null)}>
+              <button
+                type="button"
+                className="syl-btn"
+                onClick={() => setSelectedRow(null)}
+              >
                 Close
               </button>
             </footer>
@@ -697,13 +873,21 @@ export default function AuditPage() {
             if (e.target === e.currentTarget) setLogModalOpen(false);
           }}
         >
-          <div className="syl-modal" role="dialog" aria-modal="true" aria-labelledby="aud-log-title">
+          <div
+            className="syl-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="aud-log-title"
+          >
             <header className="syl-drawer-head">
               <div>
                 <h2 id="aud-log-title" className="syl-drawer-title">
                   Log Audit Entry
                 </h2>
-                <p className="syl-drawer-sub">Record a compliance review, inspection, or academic audit note.</p>
+                <p className="syl-drawer-sub">
+                  Record a compliance review, inspection, or academic audit
+                  note.
+                </p>
               </div>
               <button
                 type="button"
@@ -711,7 +895,15 @@ export default function AuditPage() {
                 aria-label="Close modal"
                 onClick={() => setLogModalOpen(false)}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
                   <line x1="18" y1="6" x2="6" y2="18" />
                   <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
@@ -751,7 +943,9 @@ export default function AuditPage() {
                     <select
                       id="aud-cat"
                       value={logForm.category}
-                      onChange={(e) => setLogForm({ ...logForm, category: e.target.value })}
+                      onChange={(e) =>
+                        setLogForm({ ...logForm, category: e.target.value })
+                      }
                     >
                       {AUDIT_CATEGORIES.map((c) => (
                         <option key={c} value={c}>
@@ -765,7 +959,9 @@ export default function AuditPage() {
                     <select
                       id="aud-dept"
                       value={logForm.department}
-                      onChange={(e) => setLogForm({ ...logForm, department: e.target.value })}
+                      onChange={(e) =>
+                        setLogForm({ ...logForm, department: e.target.value })
+                      }
                     >
                       <option value="Central">Central</option>
                       {knownSchools.map((s) => (
@@ -783,7 +979,9 @@ export default function AuditPage() {
                     <select
                       id="aud-by"
                       value={logForm.assignedBy}
-                      onChange={(e) => setLogForm({ ...logForm, assignedBy: e.target.value })}
+                      onChange={(e) =>
+                        setLogForm({ ...logForm, assignedBy: e.target.value })
+                      }
                     >
                       {data.users.map((u) => (
                         <option key={u.name} value={u.name}>
@@ -813,7 +1011,11 @@ export default function AuditPage() {
               </div>
 
               <footer className="syl-drawer-foot">
-                <button type="button" className="syl-btn" onClick={() => setLogModalOpen(false)}>
+                <button
+                  type="button"
+                  className="syl-btn"
+                  onClick={() => setLogModalOpen(false)}
+                >
                   Cancel
                 </button>
                 <button type="submit" className="syl-btn syl-btn-primary">
@@ -827,7 +1029,15 @@ export default function AuditPage() {
 
       {toast && (
         <div className="syl-toast" role="status" aria-live="polite">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8ad6b6" strokeWidth="2" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#8ad6b6"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
             <polyline points="22 4 12 14.01 9 11.01" />
           </svg>

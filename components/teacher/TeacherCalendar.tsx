@@ -8,13 +8,30 @@ import "../shared/TeacherCalendar.css";
 
 const VIEWS = ["Week", "Day", "Month", "Lab timetable"];
 const monday = (d: string) => add(d, -((weekday(d) + 6) % 7));
-const short = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-const shiftMonth = (d: string, n: number) => new Date(Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1 + n, 1)).toISOString().slice(0, 10);
+const short = (d: string) =>
+  new Date(d).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+const shiftMonth = (d: string, n: number) =>
+  new Date(Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1 + n, 1))
+    .toISOString()
+    .slice(0, 10);
 
 export default function TeacherCalendar() {
   const { data, user, today, update } = useStore();
-  const [edit, setEdit] = useState<{ s: Session; action: "Move" | "Sub" | "Done" } | null>(null);
-  const [form, setForm] = useState({ date: "", start: "", sub: "", present: "", total: "" });
+  const [edit, setEdit] = useState<{
+    s: Session;
+    action: "Move" | "Sub" | "Done";
+  } | null>(null);
+  const [form, setForm] = useState({
+    date: "",
+    start: "",
+    sub: "",
+    present: "",
+    total: "",
+  });
   const [note, setNote] = useState({ key: "", text: "" });
   const [view, setView] = useState("Week");
   const [date, setDate] = useState(today);
@@ -23,46 +40,94 @@ export default function TeacherCalendar() {
   const days = view === "Day" ? [date] : week;
   const first = monday(date.slice(0, 8) + "01");
   const month = Array.from({ length: 42 }, (_, i) => add(first, i));
-  const all = view === "Month" ? sessions(data, first, add(first, 41)) : sessions(data, week[0], week[5]);
+  const all =
+    view === "Month"
+      ? sessions(data, first, add(first, 41))
+      : sessions(data, week[0], week[5]);
   const mine = (s: Session) => s.who === user.name; // who = the person actually taking the class
-  const shown = all.filter((s) => mine(s) && (view !== "Lab timetable" || s.type === "Lab"));
+  const shown = all.filter(
+    (s) => mine(s) && (view !== "Lab timetable" || s.type === "Lab"),
+  );
   const clash = (s: Session) => all.some((o) => clashes(s, o));
-  const own = all.filter((s) => s.who === user.name && s.status !== "Cancelled" && week.includes(s.on));
+  const own = all.filter(
+    (s) =>
+      s.who === user.name && s.status !== "Cancelled" && week.includes(s.on),
+  );
   const holiday = (d: string) => data.items.filter((i) => i.date === d);
 
-  const move = (n: number) => setDate(view === "Month" ? shiftMonth(date, n) : add(date, n * (view === "Day" ? 1 : 7)));
-  const openDay = (d: string) => { setDate(d); setView("Day"); };
+  const move = (n: number) =>
+    setDate(
+      view === "Month"
+        ? shiftMonth(date, n)
+        : add(date, n * (view === "Day" ? 1 : 7)),
+    );
+  const openDay = (d: string) => {
+    setDate(d);
+    setView("Day");
+  };
 
   const time = new Date().toTimeString().slice(0, 5);
   const stamp = `${today}T${time}`;
-  const end = (t: string) => `${String(Number(t.slice(0, 2)) + 1).padStart(2, "0")}${t.slice(2)}`;
+  const end = (t: string) =>
+    `${String(Number(t.slice(0, 2)) + 1).padStart(2, "0")}${t.slice(2)}`;
   // Saves into the same records your store already keeps
   const save = (s: Session, text: string, change: Partial<Rec>) =>
     update(`${text}: ${s.subject}, ${s.on}`, (d) => {
-      d.records[s.key] = { ...(d.records[s.key] ?? { status: "Not marked" }), ...change };
+      d.records[s.key] = {
+        ...(d.records[s.key] ?? { status: "Not marked" }),
+        ...change,
+      };
     });
-  const busyAt = (day: string, start: string) => sessions(data, day, day).filter((o) => o.at === start && o.status !== "Cancelled");
+  const busyAt = (day: string, start: string) =>
+    sessions(data, day, day).filter(
+      (o) => o.at === start && o.status !== "Cancelled",
+    );
   const submit = () => {
     if (!edit) return;
     const { s, action } = edit;
     const fail = (text: string) => setNote({ key: "form", text });
     let request: Change;
     if (action === "Done") {
-      const present = Number(form.present), total = Number(form.total);
+      const present = Number(form.present),
+        total = Number(form.total);
       const filled = form.present !== "" || form.total !== "";
-      if (filled && !(Number.isInteger(present) && Number.isInteger(total) && total > 0 && present >= 0 && present <= total))
+      if (
+        filled &&
+        !(
+          Number.isInteger(present) &&
+          Number.isInteger(total) &&
+          total > 0 &&
+          present >= 0 &&
+          present <= total
+        )
+      )
         return fail("Check the present and total numbers.");
-      save(s, "Completed", { status: "Completed", request: undefined, ...(filled ? { present, total } : {}) });
+      save(s, "Completed", {
+        status: "Completed",
+        request: undefined,
+        ...(filled ? { present, total } : {}),
+      });
       return setEdit(null);
     }
     if (action === "Sub") {
       if (!form.sub) return fail("Choose a substitute teacher.");
       request = { action, sub: form.sub };
     } else {
-      if (!form.date || form.date < TERM.from || form.date > TERM.to || weekday(form.date) === 0 || holiday(form.date).some((i) => i.kind === "Holiday"))
+      if (
+        !form.date ||
+        form.date < TERM.from ||
+        form.date > TERM.to ||
+        weekday(form.date) === 0 ||
+        holiday(form.date).some((i) => i.kind === "Holiday")
+      )
         return fail("Choose a working day within the term.");
-      if (`${form.date}T${form.start}` <= stamp) return fail("Choose a time in the future.");
-      if (sessions(data, form.date, form.date).some((o) => clashes({ ...s, on: form.date, at: form.start }, o)))
+      if (`${form.date}T${form.start}` <= stamp)
+        return fail("Choose a time in the future.");
+      if (
+        sessions(data, form.date, form.date).some((o) =>
+          clashes({ ...s, on: form.date, at: form.start }, o),
+        )
+      )
         return fail("The room, teacher or class is already booked then.");
       request = { action, date: form.date, start: form.start };
     }
@@ -79,36 +144,85 @@ export default function TeacherCalendar() {
     const from = `${s.on}T${s.at}`;
     const ended = stamp >= `${s.on}T${end(s.at)}`;
     const closed = s.status === "Completed" || s.status === "Cancelled";
-    const label = s.status !== "Not marked" ? s.status : ended ? "Not marked" : stamp >= from ? "Ongoing" : "Upcoming";
+    const label =
+      s.status !== "Not marked"
+        ? s.status
+        : ended
+          ? "Not marked"
+          : stamp >= from
+            ? "Ongoing"
+            : "Upcoming";
     const mark = (status: Rec["status"]) => {
-      if (stamp < from) return setNote({ key: s.key, text: `Available from ${s.at} on ${short(s.on)}.` });
+      if (stamp < from)
+        return setNote({
+          key: s.key,
+          text: `Available from ${s.at} on ${short(s.on)}.`,
+        });
       setNote({ key: "", text: "" });
       if (status === "Completed") return open(s, "Done");
       save(s, status, { status });
     };
     return (
-      <article key={s.key} className={`tc-card ${s.type === "Lab" ? "lab" : ""} ${clash(s) ? "clash" : ""}`}>
-        <div className="tc-head-row"><b className="tc-type">{s.type}</b>{clash(s) ? <b className="tc-warn">⚠ Clash</b> : <time>{s.at}</time>}</div>
+      <article
+        key={s.key}
+        className={`tc-card ${s.type === "Lab" ? "lab" : ""} ${clash(s) ? "clash" : ""}`}
+      >
+        <div className="tc-head-row">
+          <b className="tc-type">{s.type}</b>
+          {clash(s) ? <b className="tc-warn">⚠ Clash</b> : <time>{s.at}</time>}
+        </div>
         <h4>{s.subject}</h4>
         <p>{s.program}</p>
         <p>📍 Room {s.room}</p>
         <p>👤 {s.who}</p>
         <div className="tc-foot">
           <span className={`tc-status ${label.replace(" ", "")}`}>{label}</span>
-          {s.request && <p>{s.request.action} requested, waiting for approval</p>}
+          {s.request && (
+            <p>{s.request.action} requested, waiting for approval</p>
+          )}
           {s.who === user.name && s.status !== "Cancelled" && (
             <div className="tc-acts">
               {closed ? (
-                <button onClick={() => save(s, "Reopened", { status: "Not marked", present: undefined, total: undefined })}>Undo</button>
+                <button
+                  onClick={() =>
+                    save(s, "Reopened", {
+                      status: "Not marked",
+                      present: undefined,
+                      total: undefined,
+                    })
+                  }
+                >
+                  Undo
+                </button>
               ) : (
                 <>
-                  {s.status === "Not marked" && !ended && <button className="go" onClick={() => mark("Started")}>▶ Start</button>}
-                  <button className="ok" onClick={() => mark("Completed")}>✓ Done</button>
+                  {s.status === "Not marked" && !ended && (
+                    <button className="go" onClick={() => mark("Started")}>
+                      ▶ Start
+                    </button>
+                  )}
+                  <button className="ok" onClick={() => mark("Completed")}>
+                    ✓ Done
+                  </button>
                   {s.status !== "Not marked" ? null : s.request ? (
-                    <button onClick={() => save(s, "Request withdrawn", { request: undefined })}>Withdraw request</button>
+                    <button
+                      onClick={() =>
+                        save(s, "Request withdrawn", { request: undefined })
+                      }
+                    >
+                      Withdraw request
+                    </button>
                   ) : (
                     <>
-                      <button onClick={() => save(s, "Cancel requested", { request: { action: "Cancel" } })}>Cancel</button>
+                      <button
+                        onClick={() =>
+                          save(s, "Cancel requested", {
+                            request: { action: "Cancel" },
+                          })
+                        }
+                      >
+                        Cancel
+                      </button>
                       <button onClick={() => open(s, "Move")}>Move</button>
                       <button onClick={() => open(s, "Sub")}>Sub</button>
                     </>
@@ -117,7 +231,11 @@ export default function TeacherCalendar() {
               )}
             </div>
           )}
-          {note.key === s.key && <p className="tc-warn" role="status">{note.text}</p>}
+          {note.key === s.key && (
+            <p className="tc-warn" role="status">
+              {note.text}
+            </p>
+          )}
         </div>
       </article>
     );
@@ -127,63 +245,152 @@ export default function TeacherCalendar() {
     <div className="tc">
       <div className="tc-top">
         <div>
-          <h2>{view === "Lab timetable" ? "Lab timetable" : "My teaching timetable"}</h2>
-          <p>{view === "Lab timetable" ? `Lab sessions this week for ${user.name}.` : `Classes and rooms for ${user.name}.`}</p>
+          <h2>
+            {view === "Lab timetable"
+              ? "Lab timetable"
+              : "My teaching timetable"}
+          </h2>
+          <p>
+            {view === "Lab timetable"
+              ? `Lab sessions this week for ${user.name}.`
+              : `Classes and rooms for ${user.name}.`}
+          </p>
         </div>
         <div className="tc-box">
-          {VIEWS.map((v) => <button key={v} className={v === view ? "on" : ""} onClick={() => setView(v)}>{v}</button>)}
+          {VIEWS.map((v) => (
+            <button
+              key={v}
+              className={v === view ? "on" : ""}
+              onClick={() => setView(v)}
+            >
+              {v}
+            </button>
+          ))}
         </div>
       </div>
 
       <div className="tc-box tc-row">
         {view !== "Month" && view !== "Lab timetable" && (
-          <span><b>{own.length}</b> classes this week, <b className="red">{own.filter(clash).length}</b> clashing</span>
+          <span>
+            <b>{own.length}</b> classes this week,{" "}
+            <b className="red">{own.filter(clash).length}</b> clashing
+          </span>
         )}
         <span className="tc-grow" />
-        <button aria-label="Previous" onClick={() => move(-1)}>‹</button>
-        <b>{view === "Month" ? new Date(date).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }) : view === "Day" ? short(date) : `${short(week[0])} – ${short(week[5])}`}</b>
-        <button aria-label="Next" onClick={() => move(1)}>›</button>
+        <button aria-label="Previous" onClick={() => move(-1)}>
+          ‹
+        </button>
+        <b>
+          {view === "Month"
+            ? new Date(date).toLocaleDateString("en-GB", {
+                month: "long",
+                year: "numeric",
+                timeZone: "UTC",
+              })
+            : view === "Day"
+              ? short(date)
+              : `${short(week[0])} – ${short(week[5])}`}
+        </b>
+        <button aria-label="Next" onClick={() => move(1)}>
+          ›
+        </button>
         <button onClick={() => setDate(today)}>Today</button>
       </div>
 
       <div className="tc-box tc-row">
-        {["Lecture", "Lab", "Event", "Exam"].map((k) => <span key={k} className={`tc-key ${k}`}>{k}</span>)}
+        {["Lecture", "Lab", "Event", "Exam"].map((k) => (
+          <span key={k} className={`tc-key ${k}`}>
+            {k}
+          </span>
+        ))}
         <span className="tc-grow" />
-        <button className="tc-export" onClick={() => window.print()}>🖨 Export PDF / Print</button>
+        <button className="tc-export" onClick={() => window.print()}>
+          🖨 Export PDF / Print
+        </button>
       </div>
 
       {view === "Day" && (
         <div className="tc-row">
-          {week.map((d) => <button key={d} className={d === date ? "on" : ""} onClick={() => setDate(d)}>{DAYS[weekday(d)]} {short(d)}</button>)}
+          {week.map((d) => (
+            <button
+              key={d}
+              className={d === date ? "on" : ""}
+              onClick={() => setDate(d)}
+            >
+              {DAYS[weekday(d)]} {short(d)}
+            </button>
+          ))}
         </div>
       )}
 
       <div className="tc-box tc-scroll">
         {view === "Month" ? (
           <div className="tc-month">
-            {[1, 2, 3, 4, 5, 6, 0].map((n) => <strong key={n}>{DAYS[n]}</strong>)}
+            {[1, 2, 3, 4, 5, 6, 0].map((n) => (
+              <strong key={n}>{DAYS[n]}</strong>
+            ))}
             {month.map((d) => (
-              <button key={d} className={`${d.slice(0, 7) !== date.slice(0, 7) ? "tc-dim" : ""} ${d === today ? "tc-now" : ""}`} onClick={() => openDay(d)}>
+              <button
+                key={d}
+                className={`${d.slice(0, 7) !== date.slice(0, 7) ? "tc-dim" : ""} ${d === today ? "tc-now" : ""}`}
+                onClick={() => openDay(d)}
+              >
                 <b>{Number(d.slice(8))}</b>
-                {holiday(d).map((i) => <span key={i.id} className="tc-tag">{i.title}</span>)}
-                {shown.filter((s) => s.on === d).map((s) => <span key={s.key} className={s.type === "Lab" ? "tc-chip lab" : "tc-chip"}>{s.at} {s.subject}</span>)}
+                {holiday(d).map((i) => (
+                  <span key={i.id} className="tc-tag">
+                    {i.title}
+                  </span>
+                ))}
+                {shown
+                  .filter((s) => s.on === d)
+                  .map((s) => (
+                    <span
+                      key={s.key}
+                      className={s.type === "Lab" ? "tc-chip lab" : "tc-chip"}
+                    >
+                      {s.at} {s.subject}
+                    </span>
+                  ))}
               </button>
             ))}
           </div>
         ) : (
-          <div className="tc-grid" style={{ gridTemplateColumns: `100px repeat(${days.length}, minmax(${view === "Day" ? 240 : 190}px, 1fr))` }}>
+          <div
+            className="tc-grid"
+            style={{
+              gridTemplateColumns: `100px repeat(${days.length}, minmax(${view === "Day" ? 240 : 190}px, 1fr))`,
+            }}
+          >
             <div className="tc-head">Period</div>
             {days.map((d) => (
-              <div key={d} className={d === today ? "tc-head tc-now" : "tc-head"}>
-                {DAYS[weekday(d)]} <small>{d === today ? "Today" : short(d)}</small>
-                {holiday(d).map((i) => <span key={i.id} className="tc-tag">{i.title}</span>)}
+              <div
+                key={d}
+                className={d === today ? "tc-head tc-now" : "tc-head"}
+              >
+                {DAYS[weekday(d)]}{" "}
+                <small>{d === today ? "Today" : short(d)}</small>
+                {holiday(d).map((i) => (
+                  <span key={i.id} className="tc-tag">
+                    {i.title}
+                  </span>
+                ))}
               </div>
             ))}
             {PERIODS.map((p, i) => [
-              <div key={p} className="tc-period"><b>Period {i + 1}</b><small>{p}</small></div>,
+              <div key={p} className="tc-period">
+                <b>Period {i + 1}</b>
+                <small>{p}</small>
+              </div>,
               ...days.map((d) => (
-                <div key={p + d} className={d === today ? "tc-cell tc-now" : "tc-cell"}>
-                  {shown.filter((s) => s.on === d && s.at.slice(0, 2) === p.slice(0, 2)).map(card)}
+                <div
+                  key={p + d}
+                  className={d === today ? "tc-cell tc-now" : "tc-cell"}
+                >
+                  {shown
+                    .filter(
+                      (s) => s.on === d && s.at.slice(0, 2) === p.slice(0, 2),
+                    )
+                    .map(card)}
                 </div>
               )),
             ])}
@@ -194,27 +401,96 @@ export default function TeacherCalendar() {
       {edit && (
         <div className="tc-shade">
           <div className="tc-dialog" role="dialog" aria-modal="true">
-            <h3>{edit.action === "Move" ? "Move" : edit.action === "Done" ? "Attendance for" : "Substitute for"} {edit.s.subject}</h3>
+            <h3>
+              {edit.action === "Move"
+                ? "Move"
+                : edit.action === "Done"
+                  ? "Attendance for"
+                  : "Substitute for"}{" "}
+              {edit.s.subject}
+            </h3>
             {edit.action === "Done" ? (
               <>
-                <label>Present<input type="number" min="0" value={form.present} onChange={(e) => setForm({ ...form, present: e.target.value })} /></label>
-                <label>Total<input type="number" min="1" value={form.total} onChange={(e) => setForm({ ...form, total: e.target.value })} /></label>
+                <label>
+                  Present
+                  <input
+                    type="number"
+                    min="0"
+                    value={form.present}
+                    onChange={(e) =>
+                      setForm({ ...form, present: e.target.value })
+                    }
+                  />
+                </label>
+                <label>
+                  Total
+                  <input
+                    type="number"
+                    min="1"
+                    value={form.total}
+                    onChange={(e) =>
+                      setForm({ ...form, total: e.target.value })
+                    }
+                  />
+                </label>
               </>
             ) : edit.action === "Move" ? (
               <>
-                <label>Date<input type="date" value={form.date} max={TERM.to} onChange={(e) => setForm({ ...form, date: e.target.value })} /></label>
-                <label>Time<select value={form.start} onChange={(e) => setForm({ ...form, start: e.target.value })}>{PERIODS.map((p) => <option key={p}>{p}</option>)}</select></label>
+                <label>
+                  Date
+                  <input
+                    type="date"
+                    value={form.date}
+                    max={TERM.to}
+                    onChange={(e) => setForm({ ...form, date: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Time
+                  <select
+                    value={form.start}
+                    onChange={(e) =>
+                      setForm({ ...form, start: e.target.value })
+                    }
+                  >
+                    {PERIODS.map((p) => (
+                      <option key={p}>{p}</option>
+                    ))}
+                  </select>
+                </label>
               </>
             ) : (
-              <label>Teacher
-                <select value={form.sub} onChange={(e) => setForm({ ...form, sub: e.target.value })}>
+              <label>
+                Teacher
+                <select
+                  value={form.sub}
+                  onChange={(e) => setForm({ ...form, sub: e.target.value })}
+                >
                   <option value="">Choose…</option>
-                  {data.users.filter((u) => u.role === "Professor" && u.school === edit.s.school && u.name !== edit.s.who && !busyAt(edit.s.on, edit.s.at).some((o) => o.who === u.name)).map((u) => <option key={u.name}>{u.name}</option>)}
+                  {data.users
+                    .filter(
+                      (u) =>
+                        u.role === "Professor" &&
+                        u.school === edit.s.school &&
+                        u.name !== edit.s.who &&
+                        !busyAt(edit.s.on, edit.s.at).some(
+                          (o) => o.who === u.name,
+                        ),
+                    )
+                    .map((u) => (
+                      <option key={u.name}>{u.name}</option>
+                    ))}
                 </select>
               </label>
             )}
-            {note.key === "form" && <p className="tc-warn" role="alert">{note.text}</p>}
-            <button className="on" onClick={submit}>{edit.action === "Done" ? "Confirm Done" : "Send request"}</button>
+            {note.key === "form" && (
+              <p className="tc-warn" role="alert">
+                {note.text}
+              </p>
+            )}
+            <button className="on" onClick={submit}>
+              {edit.action === "Done" ? "Confirm Done" : "Send request"}
+            </button>
             <button onClick={() => setEdit(null)}>Close</button>
           </div>
         </div>

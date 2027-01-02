@@ -11,7 +11,9 @@ type RangeOption = (typeof RANGES)[number];
 const pct = (l: Session[]) => {
   const total = l.reduce((n, s) => n + (s.total ?? 0), 0);
   if (!total) return 0;
-  return Math.round((100 * l.reduce((n, s) => n + (s.present ?? 0), 0)) / total);
+  return Math.round(
+    (100 * l.reduce((n, s) => n + (s.present ?? 0), 0)) / total,
+  );
 };
 
 function statusTone(percent: number): "ontrack" | "behind" | "critical" {
@@ -35,7 +37,9 @@ function BreakdownCard({
   list: Session[];
   by: (s: Session) => string;
 }) {
-  const rows = Object.entries(group(list, by)).sort((a, b) => a[0].localeCompare(b[0]));
+  const rows = Object.entries(group(list, by)).sort((a, b) =>
+    a[0].localeCompare(b[0]),
+  );
 
   return (
     <div className="syl-chart-card">
@@ -57,7 +61,10 @@ function BreakdownCard({
                   {k}
                 </span>
                 <div className="syl-chart-track">
-                  <div className={`syl-fill ${tone}`} style={{ width: `${p}%` }} />
+                  <div
+                    className={`syl-fill ${tone}`}
+                    style={{ width: `${p}%` }}
+                  />
                 </div>
                 <span className="syl-mono syl-chart-val">{p}%</span>
               </div>
@@ -102,15 +109,24 @@ export default function Attendance() {
     };
   }, []);
 
-  const schools = useMemo(() => uniq(data.slots.map((s) => s.school)), [data.slots]);
+  const schools = useMemo(
+    () => uniq(data.slots.map((s) => s.school)),
+    [data.slots],
+  );
 
   const recordedYear = useMemo(
-    () => sessions(data, add(today, -365), today).filter((s) => s.total && s.total > 0),
+    () =>
+      sessions(data, add(today, -365), today).filter(
+        (s) => s.total && s.total > 0,
+      ),
     [data, today],
   );
 
   const schoolScoped = useMemo(
-    () => recordedYear.filter((s) => schoolFilter === "all" || s.school === schoolFilter),
+    () =>
+      recordedYear.filter(
+        (s) => schoolFilter === "all" || s.school === schoolFilter,
+      ),
     [recordedYear, schoolFilter],
   );
 
@@ -139,7 +155,10 @@ export default function Attendance() {
   );
   const overallPct = pct(list);
   const schoolRows = useMemo(
-    () => Object.entries(group(list, (s) => s.school)).sort((a, b) => a[0].localeCompare(b[0])),
+    () =>
+      Object.entries(group(list, (s) => s.school)).sort((a, b) =>
+        a[0].localeCompare(b[0]),
+      ),
     [list],
   );
 
@@ -151,16 +170,31 @@ export default function Attendance() {
         : "All Departments";
 
   const exportCsv = () => {
-    const q = (v: unknown) => `"${String(v ?? "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+    const q = (v: unknown) =>
+      `"${String(v ?? "")
+        .replace(/^[=+\-@]/, "'$&")
+        .replace(/"/g, '""')}"`;
     const rows = schoolRows.map(([dept, deptSessions]) => {
       const present = deptSessions.reduce((n, s) => n + (s.present ?? 0), 0);
       const total = deptSessions.reduce((n, s) => n + (s.total ?? 0), 0);
       const p = pct(deptSessions);
-      return [dept, from, to, present, total, `${p}%`, deptSessions.length, statusLabel(p)]
+      return [
+        dept,
+        from,
+        to,
+        present,
+        total,
+        `${p}%`,
+        deptSessions.length,
+        statusLabel(p),
+      ]
         .map(q)
         .join(",");
     });
-    const csv = ["department,from,to,present,total,attendance_pct,classes_filed,status", ...rows].join("\n");
+    const csv = [
+      "department,from,to,present,total,attendance_pct,classes_filed,status",
+      ...rows,
+    ].join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download = "attendance-report.csv";
@@ -181,7 +215,15 @@ export default function Attendance() {
         </div>
         <div className="syl-header-actions">
           <button type="button" className="syl-btn" onClick={exportCsv}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
@@ -195,7 +237,11 @@ export default function Attendance() {
       <section className="syl-table-section">
         <div className="syl-toolbar">
           <div className="syl-filters">
-            <div className="syl-range-tabs" role="tablist" aria-label="Attendance date range">
+            <div
+              className="syl-range-tabs"
+              role="tablist"
+              aria-label="Attendance date range"
+            >
               {RANGES.map((r) => (
                 <button
                   key={r}
@@ -217,7 +263,9 @@ export default function Attendance() {
                   className="syl-date-input"
                   aria-label="From date"
                   value={custom.from}
-                  onChange={(e) => setCustom({ ...custom, from: e.target.value })}
+                  onChange={(e) =>
+                    setCustom({ ...custom, from: e.target.value })
+                  }
                 />
                 <span className="syl-stat-note">to</span>
                 <input
@@ -239,13 +287,27 @@ export default function Attendance() {
                   aria-expanded={deptOpen}
                   onClick={() => setDeptOpen((o) => !o)}
                 >
-                  <span>Department: {schoolFilter === "all" ? "All" : schoolFilter}</span>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <span>
+                    Department: {schoolFilter === "all" ? "All" : schoolFilter}
+                  </span>
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
                     <polyline points="6 9 12 15 18 9" />
                   </svg>
                 </button>
                 {deptOpen && (
-                  <div className="syl-menu" role="listbox" aria-label="Filter by department">
+                  <div
+                    className="syl-menu"
+                    role="listbox"
+                    aria-label="Filter by department"
+                  >
                     <button
                       type="button"
                       role="option"
@@ -257,7 +319,9 @@ export default function Attendance() {
                       }}
                     >
                       <span>All departments</span>
-                      <span className="syl-mono syl-menu-count">{recordedYear.length}</span>
+                      <span className="syl-mono syl-menu-count">
+                        {recordedYear.length}
+                      </span>
                     </button>
                     {schools.map((s) => (
                       <button
@@ -289,10 +353,15 @@ export default function Attendance() {
           <div className="syl-stat-card">
             <span className="syl-stat-label">Overall attendance</span>
             <div className="syl-stat-row">
-              <span className="syl-stat-value">{list.length ? `${overallPct}%` : "No data"}</span>
+              <span className="syl-stat-value">
+                {list.length ? `${overallPct}%` : "No data"}
+              </span>
               {list.length > 0 && (
                 <span className={`syl-badge ${statusTone(overallPct)}`}>
-                  <span className={`syl-dot-sm syl-dot ${statusTone(overallPct)}`} aria-hidden="true" />
+                  <span
+                    className={`syl-dot-sm syl-dot ${statusTone(overallPct)}`}
+                    aria-hidden="true"
+                  />
                   {statusLabel(overallPct)}
                 </span>
               )}
@@ -336,8 +405,14 @@ export default function Attendance() {
                   {schoolRows.map(([dept, deptSessions]) => {
                     const p = pct(deptSessions);
                     const tone = statusTone(p);
-                    const deptPresent = deptSessions.reduce((n, s) => n + (s.present ?? 0), 0);
-                    const deptTotal = deptSessions.reduce((n, s) => n + (s.total ?? 0), 0);
+                    const deptPresent = deptSessions.reduce(
+                      (n, s) => n + (s.present ?? 0),
+                      0,
+                    );
+                    const deptTotal = deptSessions.reduce(
+                      (n, s) => n + (s.total ?? 0),
+                      0,
+                    );
                     return (
                       <tr key={dept}>
                         <td>
@@ -351,17 +426,25 @@ export default function Attendance() {
                         <td>
                           <div className="syl-prog-wrap">
                             <div className="syl-track">
-                              <div className={`syl-fill ${tone}`} style={{ width: `${p}%` }} />
+                              <div
+                                className={`syl-fill ${tone}`}
+                                style={{ width: `${p}%` }}
+                              />
                             </div>
                             <span className="syl-mono">{p}%</span>
                           </div>
                         </td>
                         <td>
-                          <span className="syl-mono">{deptSessions.length}</span>
+                          <span className="syl-mono">
+                            {deptSessions.length}
+                          </span>
                         </td>
                         <td>
                           <span className={`syl-badge ${tone}`}>
-                            <span className={`syl-dot-sm syl-dot ${tone}`} aria-hidden="true" />
+                            <span
+                              className={`syl-dot-sm syl-dot ${tone}`}
+                              aria-hidden="true"
+                            />
                             {statusLabel(p)}
                           </span>
                         </td>
@@ -398,7 +481,15 @@ export default function Attendance() {
 
       {toast && (
         <div className="syl-toast" role="status" aria-live="polite">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8ad6b6" strokeWidth="2" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#8ad6b6"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
             <polyline points="22 4 12 14.01 9 11.01" />
           </svg>
