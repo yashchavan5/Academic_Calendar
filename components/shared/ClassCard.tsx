@@ -4,6 +4,15 @@ import { TERM, PERIODS } from "@/lib/data";
 import { clashes, sessions, useStore, weekday } from "@/lib/store";
 import type { Change, Data, Rec, Session } from "@/lib/types";
 
+// "MCA Sem I Div A" -> { name: "MCA 1st Year (Sem I)", div: "Div A" }
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+const classInfo = (program: string) => {
+  const m = program.match(/^(.*?) Sem ([IVX]+)(?: Div ([A-E]))?$/);
+  if (!m) return { name: program, div: "" };
+  const year = ["1st", "2nd", "3rd", "4th"][Math.ceil((ROMAN.indexOf(m[2]) + 1) / 2) - 1];
+  return { name: `${m[1]} ${year} Year (Sem ${m[2]})`, div: m[3] ? `Div ${m[3]}` : "" };
+};
+
 export function apply(d: Data, s: Session, c: Change) {
   const r: Rec = (d.records[s.key] ??= { status: "Not marked" });
   if (c.action === "Cancel") r.status = "Cancelled";
@@ -100,7 +109,11 @@ export function ClassCard({
       }
       if (user.role === "Professor")
         set(`${c.action} requested`, { request: c });
-      else update(`${c.action}: ${label}`, (d) => apply(d, s, c));
+      else update(`${c.action}: ${label}`, (d) => {
+        apply(d, s, c);
+        // a teacher assigned from this card has no chosen subject, so drop any old one
+        if (c.action === "Sub") delete (d.records[s.key] as Rec & { subSubject?: string }).subSubject;
+      });
     }
     setForm("");
   };
@@ -221,15 +234,16 @@ export function ClassCard({
       >
         <div className="tc-head-row">
           <b className="tc-type">{s.type}</b>
-          <time>{s.at}</time>
+          <b style={{ color: "#770c31", fontWeight: 800 }}>{classInfo(s.program).div || s.at}</b>
         </div>
         <h4>{s.subject}</h4>
-        <p>{s.program}</p>
+        <p>{classInfo(s.program).name}</p>
         <p>📍 Room {s.room}</p>
-        <p>
-          👤 {s.who}
-          {s.sub && " (substitute)"}
-        </p>
+
+        <p>👤 <span style={s.sub ? { fontWeight: 800, color: "#0f172a" } : undefined}>{s.who}</span>{s.sub && ` (for ${s.teacher})`}</p>
+        {s.sub && (s as { subSubject?: string }).subSubject && (
+          <p style={{ fontWeight: 800, color: "#0f172a" }}>📘 Substitute subject: {(s as { subSubject?: string }).subSubject}</p>
+        )}
         <div className="tc-foot">
           <span className={`tc-status ${status.replace(" ", "")}`}>
             {status}
@@ -255,7 +269,7 @@ export function ClassCard({
       className={`card ${s.type === "Lab" ? "lab" : ""} ${clash ? "clash" : ""} ${s.status.replace(" ", "")}`}
     >
       <b>{s.subject}</b> {s.type === "Lab" && <em>LAB</em>}
-      <div className="red">{s.program}</div>
+      <div className="red">{classInfo(s.program).name}{classInfo(s.program).div && <b style={{ color: "#166534", fontWeight: 800 }}> · {classInfo(s.program).div}</b>}</div>
       <div>
         {s.who}
         {s.sub && " (substitute)"}

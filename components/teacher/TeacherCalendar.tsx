@@ -6,6 +6,15 @@ import { add, clashes, DAYS, sessions, useStore, weekday } from "@/lib/store";
 import type { Change, Rec, Session } from "@/lib/types";
 import "../shared/TeacherCalendar.css";
 
+// "MCA Sem I Div A" -> { name: "MCA 1st Year (Sem I)", div: "Div A" }
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+const classInfo = (program: string) => {
+  const m = program.match(/^(.*?) Sem ([IVX]+)(?: Div ([A-E]))?$/);
+  if (!m) return { name: program, div: "" };
+  const year = ["1st", "2nd", "3rd", "4th"][Math.ceil((ROMAN.indexOf(m[2]) + 1) / 2) - 1];
+  return { name: `${m[1]} ${year} Year (Sem ${m[2]})`, div: m[3] ? `Div ${m[3]}` : "" };
+};
+
 const VIEWS = ["Week", "Day", "Month", "Lab timetable"];
 const monday = (d: string) => add(d, -((weekday(d) + 6) % 7));
 const short = (d: string) =>
@@ -21,17 +30,8 @@ const shiftMonth = (d: string, n: number) =>
 
 export default function TeacherCalendar() {
   const { data, user, today, update } = useStore();
-  const [edit, setEdit] = useState<{
-    s: Session;
-    action: "Move" | "Sub" | "Done";
-  } | null>(null);
-  const [form, setForm] = useState({
-    date: "",
-    start: "",
-    sub: "",
-    present: "",
-    total: "",
-  });
+  const [edit, setEdit] = useState<{ s: Session; action: "Move" | "Sub" | "Done" } | null>(null);
+  const [form, setForm] = useState({ date: "", start: "", sub: "", subject: "", present: "", total: "" });
   const [note, setNote] = useState({ key: "", text: "" });
   const [view, setView] = useState("Week");
   const [date, setDate] = useState(today);
@@ -110,8 +110,12 @@ export default function TeacherCalendar() {
       return setEdit(null);
     }
     if (action === "Sub") {
+      if (!form.subject) return fail("Choose a subject.");
       if (!form.sub) return fail("Choose a substitute teacher.");
       request = { action, sub: form.sub };
+      // Saved on the record itself, so the subject stays after the HOD approves
+      save(s, "Sub requested", { request, subSubject: form.subject } as Partial<Rec>);
+      return setEdit(null);
     } else {
       if (
         !form.date ||
@@ -136,7 +140,7 @@ export default function TeacherCalendar() {
   };
   const open = (s: Session, action: "Move" | "Sub" | "Done") => {
     setEdit({ s, action });
-    setForm({ date: s.on, start: s.at, sub: "", present: "", total: "" });
+    setForm({ date: s.on, start: s.at, sub: "", subject: "", present: "", total: "" });
     setNote({ key: "", text: "" });
   };
 
@@ -163,23 +167,17 @@ export default function TeacherCalendar() {
       save(s, status, { status });
     };
     return (
-      <article
-        key={s.key}
-        className={`tc-card ${s.type === "Lab" ? "lab" : ""} ${clash(s) ? "clash" : ""}`}
-      >
-        <div className="tc-head-row">
-          <b className="tc-type">{s.type}</b>
-          {clash(s) ? <b className="tc-warn">⚠ Clash</b> : <time>{s.at}</time>}
-        </div>
+      <article key={s.key} className={`tc-card ${s.type === "Lab" ? "lab" : ""} ${clash(s) ? "clash" : ""}`}>
+        <div className="tc-head-row"><b className="tc-type">{s.type}</b>{clash(s) && <b className="tc-warn">⚠ Clash</b>}<b style={{ color:  "#770c31", fontWeight: 800 }}>{classInfo(s.program).div || s.at}</b></div>
         <h4>{s.subject}</h4>
-        <p>{s.program}</p>
+        <p>{classInfo(s.program).name}</p>
         <p>📍 Room {s.room}</p>
         <p>👤 {s.who}</p>
         <div className="tc-foot">
           <span className={`tc-status ${label.replace(" ", "")}`}>{label}</span>
-          {s.request && (
-            <p>{s.request.action} requested, waiting for approval</p>
-          )}
+
+          {s.request && <p>{s.request.action} requested, waiting for approval</p>}
+          {(s.sub || s.request?.action === "Sub") && (s as { subSubject?: string }).subSubject && <p>📘 Substitute subject: {(s as { subSubject?: string }).subSubject}</p>}
           {s.who === user.name && s.status !== "Cancelled" && (
             <div className="tc-acts">
               {closed ? (
@@ -460,37 +458,24 @@ export default function TeacherCalendar() {
                 </label>
               </>
             ) : (
-              <label>
-                Teacher
-                <select
-                  value={form.sub}
-                  onChange={(e) => setForm({ ...form, sub: e.target.value })}
-                >
+              <>
+              <label>Subject
+                <select value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value, sub: "" })}>
                   <option value="">Choose…</option>
-                  {data.users
-                    .filter(
-                      (u) =>
-                        u.role === "Professor" &&
-                        u.school === edit.s.school &&
-                        u.name !== edit.s.who &&
-                        !busyAt(edit.s.on, edit.s.at).some(
-                          (o) => o.who === u.name,
-                        ),
-                    )
-                    .map((u) => (
-                      <option key={u.name}>{u.name}</option>
-                    ))}
+                  {Array.from(new Set(data.slots.filter((x) => x.school === edit.s.school).map((x) => x.subject))).sort().map((n) => <option key={n}>{n}</option>)}
                 </select>
               </label>
+              <label>Teacher
+                <select value={form.sub} onChange={(e) => setForm({ ...form, sub: e.target.value })}>
+                  <option value="">Choose…</option>
+                  {data.users.filter((u) => u.role === "Professor" && u.school === edit.s.school && u.name !== edit.s.who && !busyAt(edit.s.on, edit.s.at).some((o) => o.who === u.name) && data.slots.some((x) => x.teacher === u.name && x.subject === form.subject)).map((u) => <option key={u.name}>{u.name}</option>)}
+                </select>
+              </label>
+              </>
             )}
-            {note.key === "form" && (
-              <p className="tc-warn" role="alert">
-                {note.text}
-              </p>
-            )}
-            <button className="on" onClick={submit}>
-              {edit.action === "Done" ? "Confirm Done" : "Send request"}
-            </button>
+            {edit.action === "Sub" && form.subject && !data.users.some((u) => u.role === "Professor" && u.school === edit.s.school && u.name !== edit.s.who && !busyAt(edit.s.on, edit.s.at).some((o) => o.who === u.name) && data.slots.some((x) => x.teacher === u.name && x.subject === form.subject)) && <p>No teacher of this subject is free at this time.</p>}
+            {note.key === "form" && <p className="tc-warn" role="alert">{note.text}</p>}
+            <button className="on" onClick={submit}>{edit.action === "Done" ? "Confirm Done" : "Send request"}</button>
             <button onClick={() => setEdit(null)}>Close</button>
           </div>
         </div>

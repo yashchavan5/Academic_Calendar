@@ -19,14 +19,16 @@ import { ClassCard } from "../shared/ClassCard";
 import { Select, Table, Tabs } from "../shared/ui";
 import "./Timetable.css";
 
-const SUBJECT_ACCENTS = [
-  "#180d57",
-  "#0f766e",
-  "#1d4ed8",
-  "#7c3aed",
-  "#b45309",
-  "#be123c",
-];
+// "MCA Sem I Div A" -> { name: "MCA 1st Year (Sem I)", div: "Div A" }
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+const classInfo = (program: string) => {
+  const m = program.match(/^(.*?) Sem ([IVX]+)(?: Div ([A-E]))?$/);
+  if (!m) return { name: program, div: "" };
+  const year = ["1st", "2nd", "3rd", "4th"][Math.ceil((ROMAN.indexOf(m[2]) + 1) / 2) - 1];
+  return { name: `${m[1]} ${year} Year (Sem ${m[2]})`, div: m[3] ? `Div ${m[3]}` : "" };
+};
+
+const SUBJECT_ACCENTS = ["#180d57", "#087c42b9", "#1d4ed8", "#7c3aed", "#b45309", "#be123c"];
 const END_PERIODS = [...PERIODS.slice(1), "18:00"];
 
 function subjectAccent(subject: string): string {
@@ -591,11 +593,11 @@ export default function Timetable() {
                                   {s.date ? " · Date" : ""}
                                 </span>
                                 <span className="tt-time">
-                                  {s.at}–{endLabel}
+                                  <b style={{ color:  "#770c31", fontWeight: 800 }}>{classInfo(s.program).div || `${s.at}–${endLabel}`}</b>
                                 </span>
                               </span>
                               <span className="tt-subj">{s.subject}</span>
-                              <span className="tt-prog">{s.program}</span>
+                              <span className="tt-prog">{classInfo(s.program).name}</span>
                               <span className="tt-meta">
                                 <span>Room {s.room}</span>
                                 <span>{s.who}</span>
