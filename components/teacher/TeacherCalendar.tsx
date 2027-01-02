@@ -1,9 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { getParallelLabBatches, getSessionStudentInfo } from "@/lib/academic";
+import { classInfo, getParallelLabBatches, getSessionStudentInfo } from "@/lib/academic";
 import { PERIODS, TERM } from "@/lib/data";
-import { add, clashes, DAYS, defaultEnd, sessionEnd, sessions, useStore, weekday } from "@/lib/store";
+import {
+  add,
+  clashes,
+  DAYS,
+  defaultEnd,
+  fullDayItems,
+  lectureEvent,
+  sessionEnd,
+  sessions,
+  useStore,
+  weekday,
+} from "@/lib/store";
 import type { Change, Rec, Session } from "@/lib/types";
 import "../shared/TeacherCalendar.css";
 
@@ -16,7 +27,7 @@ export default function TeacherCalendar() {
   const { data, allData, user, today, update } = useStore();
   const [edit, setEdit] = useState<{ s: Session; action: "Move" | "Sub" | "Done" } | null>(null);
   const [batchModal, setBatchModal] = useState<{ target: Session; batches: Session[] } | null>(null);
-  const [form, setForm] = useState({ date: "", start: "", sub: "", present: "" });
+  const [form, setForm] = useState({ date: "", start: "", sub: "", subject: "", present: "" });
   const [note, setNote] = useState({ key: "", text: "" });
   const [view, setView] = useState("Week");
   const [date, setDate] = useState(today);
@@ -65,10 +76,20 @@ export default function TeacherCalendar() {
 
     let request: Change;
     if (action === "Sub") {
+      if (!form.subject) return fail("Choose a subject.");
       if (!form.sub) return fail("Choose a substitute teacher.");
       request = { action, sub: form.sub };
+      // Saved on the record itself, so the subject stays after the HOD approves
+      save(s, "Sub requested", { request, subSubject: form.subject } as Partial<Rec>);
+      return setEdit(null);
     } else {
-      if (!form.date || form.date < TERM.from || form.date > TERM.to || weekday(form.date) === 0 || holiday(form.date).some((i) => i.kind === "Holiday"))
+      if (
+        !form.date ||
+        form.date < TERM.from ||
+        form.date > TERM.to ||
+        weekday(form.date) === 0 ||
+        fullDayItems(data, form.date).length > 0
+      )
         return fail("Choose a working day within the term.");
       if (`${form.date}T${form.start}` <= stamp) return fail("Choose a time in the future.");
       if (sessions(allData, form.date, form.date).some((o) => clashes({ ...s, on: form.date, at: form.start }, o)))
@@ -81,7 +102,7 @@ export default function TeacherCalendar() {
 
   const open = (s: Session, action: "Move" | "Sub" | "Done") => {
     setEdit({ s, action });
-    setForm({ date: s.on, start: s.at, sub: "", present: "" });
+    setForm({ date: s.on, start: s.at, sub: "", subject: "", present: "" });
     setNote({ key: "", text: "" });
   };
 
@@ -100,7 +121,7 @@ export default function TeacherCalendar() {
       if (status === "Completed") return open(s, "Done");
       save(s, status, { status });
     };
-
+    const event = lectureEvent(data, s);
     return (
       <article key={s.key} className={`tc-card ${s.type === "Lab" ? "lab" : ""} ${clash(s) ? "clash" : ""}`}>
         <div className="tc-head-row">
@@ -108,11 +129,21 @@ export default function TeacherCalendar() {
             <b className="tc-type">{s.type}</b>
             {s.labBatch && <span className="tc-batch-pill">Batch {s.labBatch}</span>}
           </span>
-          {clash(s) ? <b className="tc-warn">⚠ Clash</b> : <time>{s.at}–{endLabel}</time>}
+          <span>
+            {classInfo(s.program).div && <b style={{ color: "#770c31", fontWeight: 800, marginRight: 5 }}>{classInfo(s.program).div}</b>}
+            {clash(s) ? <b className="tc-warn">⚠ Clash</b> : <time>{s.at}–{endLabel}</time>}
+          </span>
         </div>
-        <h4>{s.subject}</h4>
-        <p>{s.program}</p>
-        <p>📍 Room {s.room}</p>
+        <h4>{event?.title ?? s.subject}</h4>
+        <p>{classInfo(s.program).name}</p>
+        {event ? (
+          <>
+            <p>📌 Venue: {event.venue}</p>
+            {event.agenda && <p>Agenda: {event.agenda}</p>}
+          </>
+        ) : (
+          <p>📍 Room {s.room}</p>
+        )}
         <p>👤 {s.who}</p>
         <p>👥 {studentInfo.count !== null ? `${studentInfo.count} Students` : studentInfo.displayText}{studentInfo.rollRange ? ` · ${studentInfo.rollRange}` : ""}</p>
         {parallelBatches.length > 1 && (
@@ -124,6 +155,7 @@ export default function TeacherCalendar() {
           <span className={`tc-status ${label.replace(" ", "")}`}>{label}</span>
           {s.total ? <p><b>{s.present ?? 0}/{s.total}</b> present</p> : null}
           {s.request && <p>{s.request.action} requested, waiting for approval</p>}
+          {(s.sub || s.request?.action === "Sub") && s.subSubject && <p>📘 Substitute subject: {s.subSubject}</p>}
           {s.who === user.name && s.status !== "Cancelled" && (
             <div className="tc-acts">
               {closed ? (
@@ -240,16 +272,32 @@ export default function TeacherCalendar() {
             {days.map((d) => (
               <div key={d} className={d === today ? "tc-head tc-now" : "tc-head"}>
                 {DAYS[weekday(d)]} <small>{d === today ? "Today" : short(d)}</small>
-                {holiday(d).map((i) => <span key={i.id} className="tc-tag">{i.title}</span>)}
+                {holiday(d)
+                  .filter((i) => !i.slotId && !fullDayItems(data, d).includes(i))
+                  .map((i) => <span key={i.id} className="tc-tag">{i.title}</span>)}
               </div>
             ))}
             {PERIODS.map((p, i) => [
               <div key={p} className="tc-period"><b>Period {i + 1}</b><small>{p}–{defaultEnd(p)}</small></div>,
-              ...days.map((d) => (
-                <div key={p + d} className={d === today ? "tc-cell tc-now" : "tc-cell"}>
-                  {shown.filter((s) => s.on === d && s.at.slice(0, 2) === p.slice(0, 2)).map(card)}
-                </div>
-              )),
+              ...days.map((d) => {
+                const events = fullDayItems(data, d);
+                if (events.length)
+                  return i === 0 ? (
+                    <div key={p + d} className="tc-cell tc-fullday" style={{ gridRow: `span ${PERIODS.length}` }}>
+                      {events.map((e) => (
+                        <div key={e.id}>
+                          <strong>{e.title}</strong>
+                          <div style={{ fontSize: 14 }}>{e.info}</div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null;
+                return (
+                  <div key={p + d} className={d === today ? "tc-cell tc-now" : "tc-cell"}>
+                    {shown.filter((s) => s.on === d && s.at.slice(0, 2) === p.slice(0, 2)).map(card)}
+                  </div>
+                );
+              }),
             ])}
           </div>
         )}
@@ -276,13 +324,22 @@ export default function TeacherCalendar() {
                 <label>Time<select value={form.start} onChange={(e) => setForm({ ...form, start: e.target.value })}>{PERIODS.map((p) => <option key={p}>{p}</option>)}</select></label>
               </>
             ) : (
-              <label>Teacher
-                <select value={form.sub} onChange={(e) => setForm({ ...form, sub: e.target.value })}>
-                  <option value="">Choose…</option>
-                  {data.users.filter((u) => u.role === "Professor" && u.school === edit.s.school && u.name !== edit.s.who && !busyAt(edit.s.on, edit.s.at).some((o) => o.who === u.name)).map((u) => <option key={u.name}>{u.name}</option>)}
-                </select>
-              </label>
+              <>
+                <label>Subject
+                  <select value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value, sub: "" })}>
+                    <option value="">Choose…</option>
+                    {Array.from(new Set(data.slots.filter((x) => x.school === edit.s.school).map((x) => x.subject))).sort().map((n) => <option key={n}>{n}</option>)}
+                  </select>
+                </label>
+                <label>Teacher
+                  <select value={form.sub} onChange={(e) => setForm({ ...form, sub: e.target.value })}>
+                    <option value="">Choose…</option>
+                    {data.users.filter((u) => u.role === "Professor" && u.school === edit.s.school && u.name !== edit.s.who && !busyAt(edit.s.on, edit.s.at).some((o) => o.who === u.name) && data.slots.some((x) => x.teacher === u.name && x.subject === form.subject)).map((u) => <option key={u.name}>{u.name}</option>)}
+                  </select>
+                </label>
+              </>
             )}
+            {edit.action === "Sub" && form.subject && !data.users.some((u) => u.role === "Professor" && u.school === edit.s.school && u.name !== edit.s.who && !busyAt(edit.s.on, edit.s.at).some((o) => o.who === u.name) && data.slots.some((x) => x.teacher === u.name && x.subject === form.subject)) && <p>No teacher of this subject is free at this time.</p>}
             {note.key === "form" && <p className="tc-warn" role="alert">{note.text}</p>}
             <button className="on" onClick={submit}>{edit.action === "Done" ? "Confirm Done" : "Send request"}</button>
             <button onClick={() => setEdit(null)}>Close</button>

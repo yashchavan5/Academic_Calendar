@@ -169,3 +169,11 @@ export const getParallelLabBatches = (allSessions: Session[], target: Pick<Sessi
   allSessions
     .filter((s) => s.status !== "Cancelled" && s.type === "Lab" && s.school === target.school && s.program === target.program && s.on === target.on && s.at === target.at)
     .sort((a, b) => (a.labBatch ?? a.subject).localeCompare(b.labBatch ?? b.subject));
+
+export function classInfo(program: string): { name: string; div: string } {
+  const m = program.match(/^(.*?) Sem ([IVX]+)(?: Div ([A-E]))?$/);
+  if (!m) return { name: program, div: "" };
+  const idx = SEM_ROMAN.indexOf(m[2] as (typeof SEM_ROMAN)[number]);
+  const year = ["1st", "2nd", "3rd", "4th"][Math.max(0, Math.ceil(idx / 2) - 1)] ?? "1st";
+  return { name: `${m[1]} ${year} Year (Sem ${m[2]})`, div: m[3] ? `Div ${m[3]}` : "" };
+}

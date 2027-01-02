@@ -650,3 +650,22 @@
 .tt-btn-danger:hover {
   background: #ffe4e6;
 }
+.grid td.tt-fullday {
+  vertical-align: middle;
+  text-align: center;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 20px;
+  font-weight: 700;
+}
+.tc .tc-fullday {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 22px;
+}

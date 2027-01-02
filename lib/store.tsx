@@ -27,6 +27,30 @@ export function sessionEnd(s: Pick<Session, "at" | "start" | "end">): string {
   return defaultEnd(s.at);
 }
 
+// event info is saved as "time · venue · agenda"
+const TIMED = /^(\d{1,2}:\d{2}|\d{1,2}\s*[AP]M\b|Morning\b|Afternoon\b)/i;
+
+/** Holidays, and events or exams with no time or linked lecture. */
+export const fullDayItems = (d: Data, date: string) =>
+  d.items.filter(
+    (i) =>
+      i.date === date &&
+      (i.kind === "Holiday" || (!i.slotId && !TIMED.test(i.info))),
+  );
+
+export function lectureEvent(d: Data, s: Session) {
+  const item = d.items.find((i) => i.slotId === s.id && i.date === s.on);
+  if (!item) return;
+  const parts = item.info.split("·").map((x) => x.trim());
+  if (TIMED.test(item.info)) parts.shift();
+  const [venue, ...agenda] = parts;
+  return {
+    title: item.title,
+    venue: venue || `Room ${s.room}`,
+    agenda: agenda.join(" · "),
+  };
+}
+
 export function sessions(d: Data, from: string, to: string): Session[] {
   const out: Session[] = [];
   const holiday = new Set(d.items.filter((i) => i.kind === "Holiday").map((i) => i.date));

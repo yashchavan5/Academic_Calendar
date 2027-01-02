@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { classInfo } from "@/lib/academic";
 import { PERIODS } from "@/lib/data";
 import { add, DAYS, iso, sessions, uniq, useStore, weekday } from "@/lib/store";
 import type { Rec, Session } from "@/lib/types";
@@ -11,6 +12,8 @@ const YEARS = ["1st Year", "2nd Year"];
 const yearOf = (p: string) =>
   YEARS[Math.floor(ROMAN.indexOf(p.match(/Sem ([IVX]+)/)?.[1] ?? "") / 2)];
 const divOf = (p: string) => p.match(/Div ([A-Z])/)?.[1];
+// The subject chosen for the substitute is saved on the class record
+const subjectOf = (s: Session) => s.subSubject;
 // A class is locked from the minute it starts
 const hasStarted = (s: Session, now: Date) =>
   `${s.on}T${s.at}` <= `${iso(now)}T${now.toTimeString().slice(0, 5)}`;
@@ -48,7 +51,7 @@ export default function Substitutes() {
       .map((s) => divOf(s.program) ?? ""),
   ).filter(Boolean);
 
-  const save = (s: Session, text: string, change: Partial<Rec>) =>
+  const save = (s: Session, text: string, change: Partial<Rec> & { subSubject?: string }) =>
     update(`${text}: ${s.subject}, ${s.on} ${s.at}`, (d) => {
       d.records[s.key] = {
         ...(d.records[s.key] ?? { status: "Not marked" }),
@@ -89,7 +92,7 @@ export default function Substitutes() {
     };
     const reject = () => {
       if (locked(s)) return;
-      save(s, "Substitute rejected", { request: undefined });
+      save(s, "Substitute rejected", { request: undefined, ...(s.sub ? {} : { subSubject: undefined }) });
     };
     const yes = () => {
       if (!confirming || locked(s)) return;
@@ -98,36 +101,28 @@ export default function Substitutes() {
         setPending(null);
         return alert("That teacher is now busy. Choose someone else.");
       }
-      const text = !sub
-        ? "Substitute removed"
-        : s.sub
-          ? `Substitute changed from ${s.sub} to ${sub}`
-          : `Substitute ${sub} assigned`;
-      save(s, text, { sub });
+      const text = !sub ? "Substitute removed" : s.sub ? `Substitute changed from ${s.sub} to ${sub}` : `Substitute ${sub} assigned`;
+      save(s, text, { sub, subSubject: undefined });
       setPending(null);
     };
 
     return (
-      <article
-        key={s.key}
-        className={`tc-card ${s.type === "Lab" ? "lab" : ""}`}
-      >
+      <article key={s.key} className={`tc-card ${s.type === "Lab" ? "lab" : ""}`}>
         <div className="tc-head-row">
           <span>
             <b className="tc-type">{s.type}</b>
-            {s.labBatch && (
-              <span className="tc-batch-pill">Batch {s.labBatch}</span>
-            )}
+            {s.labBatch && <span className="tc-batch-pill">Batch {s.labBatch}</span>}
           </span>
-          <time>{s.at}</time>
+          <span>
+            {classInfo(s.program).div && <b style={{ color: "#770c31", fontWeight: 800, marginRight: 5 }}>{classInfo(s.program).div}</b>}
+            <time>{s.at}</time>
+          </span>
         </div>
         <h4>{s.subject}</h4>
-        <p>{s.program}</p>
+        <p>{classInfo(s.program).name}</p>
         <p>📍 Room {s.room}</p>
-        <p>
-          👤 {s.who}
-          {s.sub && ` (for ${s.teacher})`}
-        </p>
+        <p>👤 <span style={s.sub ? { fontWeight: 800, color: "#0f172a" } : undefined}>{s.who}</span>{s.sub && ` (for ${s.teacher})`}</p>
+        {(s.sub || asked) && subjectOf(s) && <p style={{ fontWeight: 800, color: "#0f172a" }}>📘 Substitute subject: {subjectOf(s)}</p>}
         <div className="tc-foot">
           <span className={`tc-status ${s.status.replace(" ", "")}`}>
             {s.sub ? "Substituted" : s.status}

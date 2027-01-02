@@ -1,8 +1,15 @@
 "use client";
 import { useState } from "react";
-import { getSessionStudentInfo } from "@/lib/academic";
+import { classInfo, getSessionStudentInfo } from "@/lib/academic";
 import { TERM, PERIODS } from "@/lib/data";
-import { clashes, sessions, useStore, weekday } from "@/lib/store";
+import {
+  clashes,
+  fullDayItems,
+  lectureEvent,
+  sessions,
+  useStore,
+  weekday,
+} from "@/lib/store";
 import type { Change, Data, Rec, Session } from "@/lib/types";
 
 export function apply(d: Data, s: Session, c: Change) {
@@ -95,7 +102,7 @@ export function ClassCard({
           a < today ||
           a > TERM.to ||
           weekday(a) === 0 ||
-          data.items.some((i) => i.kind === "Holiday" && i.date === a)
+          fullDayItems(data, a).length > 0
         )
           return alert("Choose a working day in the term");
         if (
@@ -107,7 +114,11 @@ export function ClassCard({
       }
       if (user.role === "Professor")
         set(`${c.action} requested`, { request: c });
-      else update(`${c.action}: ${label}`, (d) => apply(d, s, c));
+      else update(`${c.action}: ${label}`, (d) => {
+        apply(d, s, c);
+        // a teacher assigned from this card has no chosen subject, so drop any old one
+        if (c.action === "Sub") delete (d.records[s.key] as Rec & { subSubject?: string }).subSubject;
+      });
     }
     setForm("");
   };
@@ -218,6 +229,8 @@ export function ClassCard({
     </>
   );
 
+    const event = lectureEvent(data, s);
+
   if (fancy) {
     const begins = new Date(`${s.on}T${s.at}`).getTime();
     const status =
@@ -235,16 +248,19 @@ export function ClassCard({
             <b className="tc-type">{s.type}</b>
             {s.labBatch && <span className="tc-batch-pill">Batch {s.labBatch}</span>}
           </span>
-          <time>{s.at}</time>
+          <span>
+            {classInfo(s.program).div && <b style={{ color: "#770c31", fontWeight: 800, marginRight: 5 }}>{classInfo(s.program).div}</b>}
+            <time>{s.at}</time>
+          </span>
         </div>
         <h4>{s.subject}</h4>
-        <p>{s.program}</p>
+        <p>{classInfo(s.program).name}</p>
         <p>📍 Room {s.room}</p>
-        <p>
-          👤 {s.who}
-          {s.sub && " (substitute)"}
-        </p>
+        <p>👤 <span style={s.sub ? { fontWeight: 800, color: "#0f172a" } : undefined}>{s.who}</span>{s.sub && ` (for ${s.teacher})`}</p>
         <p>👥 {studentInfo.displayText}</p>
+        {s.sub && s.subSubject && (
+          <p style={{ fontWeight: 800, color: "#0f172a" }}>📘 Substitute subject: {s.subSubject}</p>
+        )}
         <div className="tc-foot">
           <span className={`tc-status ${status.replace(" ", "")}`}>
             {status}
@@ -270,13 +286,15 @@ export function ClassCard({
       className={`card ${s.type === "Lab" ? "lab" : ""} ${clash ? "clash" : ""} ${s.status.replace(" ", "")}`}
     >
       <b>{s.subject}</b> {s.type === "Lab" && <em>LAB{s.labBatch ? ` · ${s.labBatch}` : ""}</em>}
-      <div className="red">{s.program}</div>
+      <div className="red">{classInfo(s.program).name}{classInfo(s.program).div && <b style={{ color: "#166534", fontWeight: 800 }}> · {classInfo(s.program).div}</b>}</div>
       <div>
         {s.who}
         {s.sub && " (substitute)"}
       </div>
       <small>
-        {!readOnly && `${s.on} · ${s.at} · `}Room {s.room}
+        {!readOnly && `${s.on} · ${s.at} · `}
+        {event ? `Venue: ${event.venue}` : `Room ${s.room}`}
+        {event?.agenda && ` · Agenda: ${event.agenda}`}
         <br />● {s.status}
         {s.total ? ` · ${s.present}/${s.total}` : ""}
         {s.request && ` · ${s.request.action} awaiting HOD`}

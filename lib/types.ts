@@ -21,8 +21,20 @@ export type Slot = {
 
 export type Room = { code: string; name: string; building: string; type?: string; capacity?: number };
 export type User = { name: string; role: Role; school: string; dean?: boolean };
-export type Item = { id: string; kind: "Holiday" | "Event" | "Exam"; date: string; title: string; info: string };
-export type Change = { action: "Cancel" | "Move" | "Sub"; date?: string; start?: string; sub?: string };
+export type Item = {
+  id: string;
+  kind: "Holiday" | "Event" | "Exam";
+  date: string;
+  title: string;
+  info: string;
+  slotId?: string;
+};
+export type Change = {
+  action: "Cancel" | "Move" | "Sub";
+  date?: string;
+  start?: string;
+  sub?: string;
+};
 export type Rec = {
   status: Status;
   present?: number;
@@ -31,6 +43,7 @@ export type Rec = {
   date?: string;
   start?: string;
   sub?: string;
+  subSubject?: string;
   request?: Change;
 };
 export type Session = Slot & Rec & { key: string; on: string; at: string; who: string };
